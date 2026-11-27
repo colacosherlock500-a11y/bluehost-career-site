@@ -27,6 +27,12 @@ function initialLang(): Lang {
   if (fromUrl === 'pt' || fromUrl === 'en') return fromUrl
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
+    if (saved === 'pt' && realUrls) {
+      // Portuguese pages live under /pt: move the address there, or the router (based on /pt)
+      // would match nothing and the page would be blank
+      const { pathname, search, hash } = window.location
+      window.history.replaceState(window.history.state, '', PT_BASE + (pathname === '/' ? '' : pathname) + search + hash)
+    }
     if (saved === 'pt' || saved === 'en') return saved
   } catch {
     // storage unavailable: English
