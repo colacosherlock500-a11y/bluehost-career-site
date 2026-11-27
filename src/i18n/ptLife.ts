@@ -11,6 +11,7 @@ export const ptLife: Record<string, string> = {
   Main: 'Principal',
   'Turn sound on': 'Ativar som',
   'Pause animation': 'Pausar animação',
+  'Assemble the cube': 'Montar o cubo',
   'Play animation': 'Reproduzir animação',
   'Turn sound off': 'Desativar som',
   'Bluehost on LinkedIn': 'Bluehost no LinkedIn',
