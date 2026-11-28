@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import belong from '../../../assets/img/evp/belong.jpg'
 import grow from '../../../assets/img/evp/grow.jpg'
 import oneTeam from '../../../assets/img/evp/one-team.jpg'
@@ -95,8 +95,15 @@ function makeCubies(): Cubie[] {
 const INTRO_MS = 4200
 const TWIST_EVERY_MS = 2600
 const TWIST_MS = 900
-const SOLVE_TWIST_MS = 230
-const MAX_SCRAMBLE = 8
+const SOLVE_TWIST_MS = 150
+const MAX_SCRAMBLE = 6
+// Hover twists, as in the reference Spline cube: the horizontal layer under the pointer turns a
+// quarter (top and bottom one way, middle the other) on a bouncy spring, and springs back when
+// the pointer moves off it. Spring: mass 1, stiffness 80, damping 10 (the reference's values).
+const LAYER_DIR: Record<number, number> = { [-1]: -1, 0: 1, 1: -1 }
+const SPRING_K = 80
+const SPRING_C = 10
+const PERSPECTIVE = 1400
 
 type Move = { axis: Axis; layer: number; dir: number }
 
@@ -125,11 +132,27 @@ export function HeroCube() {
   pausedRef.current = paused
   // assemble on hover (mouse) or tap / keyboard (toggle)
   const engaged = useRef(false)
-  const pointer = useRef({ x: 0, y: 0 })
+  // pointer relative to the stage centre (px) and as a fraction of the hit area; `on` = over it
+  const pointer = useRef({ x: 0, y: 0, sx: 0, sy: 0, on: false })
+  const stage = useRef<HTMLDivElement>(null)
+  const layerCuts = useRef<(HTMLDivElement | null)[]>([])
+  const touchTimers = useRef<number[]>([])
   const [assembled, setAssembled] = useState(false)
   const engage = (on: boolean) => {
     engaged.current = on
     setAssembled(on)
+  }
+  const track = (e: ReactPointerEvent<HTMLElement>) => {
+    const hit = e.currentTarget.getBoundingClientRect()
+    const st = stage.current?.getBoundingClientRect()
+    if (!st) return
+    pointer.current = {
+      x: (e.clientX - hit.left) / hit.width - 0.5,
+      y: (e.clientY - hit.top) / hit.height - 0.5,
+      sx: e.clientX - (st.left + st.width / 2),
+      sy: e.clientY - (st.top + st.height / 2),
+      on: true,
+    }
   }
   const [homeCells] = useState(() => cubies.map(c => c.stickers.map(key => homeCell(c.pos, key))))
 
@@ -180,6 +203,9 @@ export function HeroCube() {
       })),
     )
     let view = new DOMMatrix()
+    // hover twist state per horizontal layer (cube y = -1 top, 0 middle, 1 bottom)
+    const layerAngle: Record<number, number> = { [-1]: 0, 0: 0, 1: 0 }
+    const layerVel: Record<number, number> = { [-1]: 0, 0: 0, 1: 0 }
     let twistM: DOMMatrix | null = null
     let twistSet = new Set<number>()
     const up = new DOMPoint(0, -1, 0, 0)
@@ -200,6 +226,8 @@ export function HeroCube() {
         if (!t.media) continue
         let m = view
         if (twistM && twistSet.has(t.i)) m = m.multiply(twistM)
+        const ha = layerAngle[cubies[t.i].pos[1]]
+        if (ha) m = m.multiply(new DOMMatrix().rotateAxisAngleSelf(0, 1, 0, ha))
         m = m.multiply(cubies[t.i].rot).multiply(t.face)
         const u = m.transformPoint(up)
         const r = m.transformPoint(right)
@@ -297,6 +325,69 @@ export function HeroCube() {
       twist = null
     }
 
+    // ---- hover twists ----
+    // Which horizontal layer the pointer is over: cast the ray from the eye through the pointer
+    // into the cube's own space and see where it meets the cube.
+    const layerUnderPointer = (y: number, scale: number): number | null => {
+      const p = pointer.current
+      if (!p.on) return null
+      const inv = new DOMMatrix().translateSelf(0, y, 0).scaleSelf(scale).multiplySelf(view).inverse()
+      const o = inv.transformPoint(new DOMPoint(0, 0, PERSPECTIVE))
+      const d = inv.transformPoint(new DOMPoint(p.sx, p.sy, -PERSPECTIVE, 0))
+      const s = cell()
+      const h = 1.5 * s
+      let t0 = -Infinity
+      let t1 = Infinity
+      for (const [oa, da] of [[o.x, d.x], [o.y, d.y], [o.z, d.z]]) {
+        if (Math.abs(da) < 1e-9) {
+          if (Math.abs(oa) > h) return null
+          continue
+        }
+        const ta = (-h - oa) / da
+        const tb = (h - oa) / da
+        t0 = Math.max(t0, Math.min(ta, tb))
+        t1 = Math.min(t1, Math.max(ta, tb))
+      }
+      if (t0 > t1 || t1 < 0) return null
+      return clamp(Math.floor((o.y + d.y * t0 + h) / s) - 1, -1, 1)
+    }
+    const CUT_LAYERS = [-1, 0, 0, 1]
+    const stepLayers = (dt: number, hovered: number | null) => {
+      let moving = false
+      for (const L of [-1, 0, 1]) {
+        const target = hovered === L ? 90 * LAYER_DIR[L] : 0
+        // spring, in small steps so it stays stable on slow frames
+        for (let left = dt / 1000; left > 0; left -= 1 / 120) {
+          const h = Math.min(left, 1 / 120)
+          layerVel[L] += (-SPRING_K * (layerAngle[L] - target) - SPRING_C * layerVel[L]) * h
+          layerAngle[L] += layerVel[L] * h
+        }
+        if (Math.abs(layerAngle[L] - target) < 0.05 && Math.abs(layerVel[L]) < 0.05) {
+          layerAngle[L] = target
+          layerVel[L] = 0
+        } else moving = true
+      }
+      if (moving || hoverPlaced) {
+        cubies.forEach((c, i) => place(i, layerAngle[c.pos[1]] ? `rotate3d(0, 1, 0, ${layerAngle[c.pos[1]]}deg)` : ''))
+        // white core panels on the cuts between layers, each turning with its layer
+        const s = cell()
+        layerCuts.current.forEach((n, k) => {
+          if (!n) return
+          const L = CUT_LAYERS[k]
+          const a = layerAngle[L]
+          // a cut shows once the layers either side of it are out of line
+          const show = Math.abs(k < 2 ? layerAngle[-1] - layerAngle[0] : layerAngle[0] - layerAngle[1]) > 0.3
+          n.style.display = show ? 'block' : 'none'
+          if (!show) return
+          const yPlane = (k < 2 ? -s / 2 : s / 2) + (k === 0 || k === 2 ? -0.6 : 0.6)
+          n.style.transform = `rotate3d(0, 1, 0, ${a}deg) translate3d(0, ${yPlane}px, 0) rotateX(90deg)`
+        })
+      }
+      hoverPlaced = moving
+      return moving || layerAngle[-1] !== 0 || layerAngle[0] !== 0 || layerAngle[1] !== 0
+    }
+    let hoverPlaced = false
+
     // ---- camera: in close, pull back while turning, then tumble gently ----
     let elapsed = 0
     let last = performance.now()
@@ -321,10 +412,10 @@ export function HeroCube() {
         else syncVideos()
         if (!active) nextTwist = elapsed + 1400
       }
-      // assembled: stop drifting and lean towards the pointer; otherwise drift on
+      // assembled: stop drifting and lean gently towards the pointer; otherwise drift on
       if (!active) ry += (SPIN_DEG_PER_S * dt) / 1000
-      leanX += ((active ? -pointer.current.y * 34 : 0) - leanX) * 0.08
-      leanY += ((active ? pointer.current.x * 56 : 0) - leanY) * 0.08
+      leanX += ((active ? -pointer.current.y * 22 : 0) - leanX) * 0.06
+      leanY += ((active ? pointer.current.x * 34 : 0) - leanY) * 0.06
       const scale = 5.2 - 4.2 * ie
       const rx = -24 + 34 * (1 - ie) + Math.sin(elapsed / 2600) * 9 + leanX
       const y = Math.sin(elapsed / 2200) * 14 // floating in space
@@ -332,11 +423,14 @@ export function HeroCube() {
       const roll = 8 * (1 - ie)
       el.style.transform = `translateY(${y}px) scale(${scale}) rotateX(${rx}deg) rotateY(${yaw}deg) rotateZ(${roll}deg)`
       setView(rx, yaw, roll)
-      if (!twist && active && history.length) {
+      // layers twist under the pointer once the cube is whole again
+      const solved = active && !twist && !history.length
+      const twisted = stepLayers(dt, solved ? layerUnderPointer(y, scale) : null)
+      if (!twisted && !twist && active && history.length) {
         // assembling: undo the twists, latest first, quickly
         const m = history.pop()!
         startTwist(now, { ...m, dir: -m.dir }, SOLVE_TWIST_MS)
-      } else if (!twist && !active && elapsed >= nextTwist) {
+      } else if (!twisted && !twist && !active && elapsed >= nextTwist) {
         // drifting: keep the scramble short (undo the last twist once it reaches the cap)
         if (history.length >= MAX_SCRAMBLE) {
           const m = history.pop()!
@@ -349,7 +443,7 @@ export function HeroCube() {
         nextTwist = elapsed + TWIST_EVERY_MS
       }
       stepTwist(now)
-      uprightAll(active)
+      if (!twisted) uprightAll(active)
     }
     raf = requestAnimationFrame(frame)
     return () => {
@@ -367,10 +461,20 @@ export function HeroCube() {
 
   const cutPanel = 'absolute left-0 top-0 size-full rounded-[4px] bg-[#f4f7fc]'
   return (
-    <div className="pointer-events-none absolute inset-0 z-[1] flex items-center justify-center [perspective:1400px]">
+    <div ref={stage} className="pointer-events-none absolute inset-0 z-[1] flex items-center justify-center [perspective:1400px]">
       <div ref={root} data-assembled={assembled || undefined} className="group/cube relative aspect-square w-[min(380px,64vw)] will-change-transform [transform-style:preserve-3d]">
         <div ref={cutStill} className={cutPanel} style={{ display: 'none' }} />
         <div ref={cutMoving} className={cutPanel} style={{ display: 'none' }} />
+        {[0, 1, 2, 3].map(k => (
+          <div
+            key={k}
+            ref={n => {
+              layerCuts.current[k] = n
+            }}
+            className={cutPanel}
+            style={{ display: 'none' }}
+          />
+        ))}
         {cubies.map((c, i) => (
           <div
             key={i}
@@ -417,16 +521,24 @@ export function HeroCube() {
         onPointerLeave={e => {
           if (e.pointerType !== 'mouse') return
           engage(false)
-          pointer.current = { x: 0, y: 0 }
+          pointer.current = { x: 0, y: 0, sx: 0, sy: 0, on: false }
         }}
-        onPointerMove={e => {
-          const r = e.currentTarget.getBoundingClientRect()
-          pointer.current = { x: (e.clientX - r.left) / r.width - 0.5, y: (e.clientY - r.top) / r.height - 0.5 }
+        onPointerMove={e => track(e)}
+        onPointerDown={e => {
+          if (e.pointerType === 'mouse') return
+          // touch: a tap assembles the cube and twists the layer under the finger, which springs
+          // back a moment later; the cube lets go after a few seconds without taps
+          track(e)
+          engage(true)
+          touchTimers.current.forEach(window.clearTimeout)
+          touchTimers.current = [
+            window.setTimeout(() => (pointer.current.on = false), 1100),
+            window.setTimeout(() => engage(false), 6000),
+          ]
         }}
         onClick={e => {
-          // touch / pen / keyboard toggle (a mouse already assembles on hover)
-          if ((e.nativeEvent as PointerEvent).pointerType === 'mouse') return
-          engage(!engaged.current)
+          // keyboard (Enter / Space): toggle assembled
+          if (e.detail === 0) engage(!engaged.current)
         }}
       />
       <button
