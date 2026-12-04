@@ -220,7 +220,7 @@ export default function JobSearchPage() {
                   )}
                 </Field>
                 <Field label={t('Country')} htmlFor="f-country">
-                  <Select id="f-country" value={form.country ?? ''} onChange={country => setForm(f => ({ ...f, country }))} placeholder={t('All countries')} options={countries.map(c => ({ value: c.slug, label: t(c.name), count: data ? facetCount(data.facets.countries, c.slug) : undefined }))} />
+                  <Select id="f-country" value={form.country ?? ''} onChange={country => setForm(f => ({ ...f, country }))} placeholder={t('All countries')} options={countries.map(c => ({ value: c.slug, label: t(c.name), count: data ? facetCount(data.facets.countries, c.slug) : undefined })).sort((a, b) => a.label.localeCompare(b.label))} />
                 </Field>
                 <Field label={t('Radius in miles')} htmlFor="f-radius">
                   <input id="f-radius" type="number" min={5} max={500} step={5} value={form.radiusMiles} onChange={e => setForm(f => ({ ...f, radiusMiles: Number(e.target.value) }))} className={`${inputCls} px-[14px]`} />

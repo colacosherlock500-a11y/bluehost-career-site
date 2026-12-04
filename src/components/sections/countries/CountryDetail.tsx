@@ -1,4 +1,5 @@
 import { Fragment } from 'react'
+import { benefitCountries } from '../../../data/benefits'
 import { Link } from 'react-router-dom'
 import arrowLink from '../../../assets/img/common/arrow-blue-link.svg'
 import quoteIcon from '../../../assets/img/common/quote.svg'
@@ -80,7 +81,7 @@ export function CountryDetail({ country, headingLevel = 'h2' }: { country: Count
             {teamLinks.map((t, i) => (
               <Fragment key={t!.slug}>
                 {i > 0 && (i === teamLinks.length - 1 ? ', and ' : ', ')}
-                <Link to={`/our-teams/${t!.slug}`} className="text-bh-blue hover:underline">{t!.name === 'Technology and Engineering' ? 'Engineering' : t!.name}</Link>
+                <Link to={`/our-teams/${t!.slug}`} className="text-bh-blue hover:underline">{t!.name}</Link>
               </Fragment>
             ))}
           </p>
@@ -95,7 +96,8 @@ export function CountryDetail({ country, headingLevel = 'h2' }: { country: Count
         </div>
         <div className="flex flex-wrap gap-5">
           <Button to={`/jobs?country=${country.slug}`}>View All open roles</Button>
-          <Button to={`/around-the-world?country=${country.slug}#globe`} variant="outline">See benefits in {country.name}</Button>
+          {/* goes to the benefits section (Life at Bluehost) with this country open, not back to the globe */}
+          <Button to={`/life-at-bluehost${benefitCountries.includes(country.slug) ? `?benefits=${country.slug}` : ''}#benefits`} variant="outline">See benefits in {country.name}</Button>
         </div>
       </div>
       {country.quotes.length > 0 && (

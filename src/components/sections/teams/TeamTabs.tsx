@@ -6,7 +6,7 @@ import { Button } from '../../ui/Button'
 export function TeamTabs({ active, onChange }: { active: Team; onChange: (slug: string) => void }) {
   const { data: stats } = useJobStats()
   return (
-    <section id="teams" className="bg-gradient-to-b from-white to-[#e6f4ff] px-4 pb-20 pt-[48px]">
+    <section id="teams" className="bg-gradient-to-b from-white to-[#e6f4ff] px-4 pb-28 pt-[64px]">
       <div className="mx-auto flex max-w-[1350px] flex-col items-center gap-[60px]">
         {/* All functions on one line (HR feedback); scrolls sideways on narrow screens. */}
         <div role="tablist" aria-label="Teams" className="no-scrollbar -mx-4 flex w-[calc(100%+32px)] gap-4 overflow-x-auto px-4 lg:gap-2 xl:mx-0 xl:w-full xl:justify-center xl:gap-2.5 xl:overflow-visible xl:px-0">

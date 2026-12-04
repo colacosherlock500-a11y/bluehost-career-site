@@ -6,6 +6,7 @@ import { JoinCta } from '../components/sections/JoinCta'
 import { LogoStrip } from '../components/sections/LogoStrip'
 import { TeamCube } from '../components/sections/teams/TeamCube'
 import { TeamTabs } from '../components/sections/teams/TeamTabs'
+import { Testimonials } from '../components/sections/Testimonials'
 import { Button } from '../components/ui/Button'
 import { getTeam, teams } from '../data/teams'
 
@@ -59,6 +60,7 @@ export default function OurTeamsPage() {
         onChange={slug => setParams({ team: slug }, { replace: true, preventScrollReset: true })}
       />
       </div>
+      <Testimonials />
       <JoinCta
         eyebrow="Join a team"
         title={

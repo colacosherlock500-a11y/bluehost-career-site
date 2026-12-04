@@ -7,7 +7,9 @@ import { CountryTabs } from '../components/sections/countries/CountryTabs'
 import { GlobeSection } from '../components/sections/GlobeSection'
 import { JoinCta } from '../components/sections/JoinCta'
 import { LogoStrip } from '../components/sections/LogoStrip'
+import { Testimonials } from '../components/sections/Testimonials'
 import { VideoHero } from '../components/sections/VideoHero'
+import { PullUp } from '../components/ui/PullUp'
 import { Button } from '../components/ui/Button'
 import { FeatureCard } from '../components/ui/FeatureCard'
 import { countries } from '../data/countries'
@@ -40,33 +42,38 @@ export default function AroundTheWorldPage() {
       </VideoHero>
       <LogoStrip />
 
-      <section className="px-4 py-[100px]">
-        <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-10">
-          <div className="flex flex-col items-center gap-6 text-center">
-            <p className="eyebrow">Global by nature</p>
-            <h2 className="text-[clamp(34px,4vw,48px)] font-semibold leading-[1.2] tracking-[-0.24px]">
-              Different places, <span className="text-bh-blue">one sense of belonging</span>
-            </h2>
-            <p className="max-w-[926px] text-base leading-[1.4] tracking-[-0.08px] text-bh-blue-950">
-              Working at Bluehost means collaborating with colleagues in other time zones, learning from new perspectives, and building friendships that cross borders. Our differences make our ideas stronger, and our shared values keep us connected wherever we are.
-            </p>
-          </div>
-          <div className="grid w-full gap-[30px] md:grid-cols-3">
-            {features.map(f => (
-              <FeatureCard key={f.title} {...f} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <GlobeSection
-        id="globe"
-        eyebrow="Where we work"
-        title={<>Explore our <span className="text-bh-blue">global footprint</span></>}
-        body="Select a country to meet the team, see our offices, and discover open roles near you."
-        selected={selected}
-        onSelect={select}
-      />
+      {/* the globe's section slides up over the frozen section above, as on the homepage (Maria, Dec 2026) */}
+      <PullUp
+        under={
+          <section className="bg-white px-4 py-[100px]">
+            <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-10">
+              <div className="flex flex-col items-center gap-6 text-center">
+                <p className="eyebrow">Global by nature</p>
+                <h2 className="text-[clamp(34px,4vw,48px)] font-semibold leading-[1.2] tracking-[-0.24px]">
+                  Different places, <span className="text-bh-blue">one sense of belonging</span>
+                </h2>
+                <p className="max-w-[926px] text-base leading-[1.4] tracking-[-0.08px] text-bh-blue-950">
+                  Working at Bluehost means collaborating with colleagues in other time zones, learning from new perspectives, and building friendships that cross borders. Our differences make our ideas stronger, and our shared values keep us connected wherever we are.
+                </p>
+              </div>
+              <div className="grid w-full gap-[30px] md:grid-cols-3">
+                {features.map(f => (
+                  <FeatureCard key={f.title} {...f} />
+                ))}
+              </div>
+            </div>
+          </section>
+        }
+      >
+        <GlobeSection
+          id="globe"
+          eyebrow="Where we work"
+          title={<>Explore our <span className="text-bh-blue">global footprint</span></>}
+          body="Select a country to meet the team, see our offices, and discover open roles near you."
+          selected={selected}
+          onSelect={select}
+        />
+      </PullUp>
       <CountryTabs selected={tab} onSelect={select} />
 
       <section className="px-4 py-[60px]">
@@ -84,6 +91,8 @@ export default function AroundTheWorldPage() {
           </div>
         </div>
       </section>
+
+      <Testimonials />
 
       <JoinCta
         eyebrow="Find your place"

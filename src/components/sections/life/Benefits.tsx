@@ -1,10 +1,16 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { benefitCountries, benefitIcon, getBenefits } from '../../../data/benefits'
 import { getCountry } from '../../../data/countries'
 
+const longest = benefitCountries.map(getBenefits).reduce((a, b) => (b.length > a.length ? b : a))
+
 /** "Benefits that support you, wherever you are" — benefits per country. */
 export function Benefits({ id }: { id?: string }) {
-  const [country, setCountry] = useState(benefitCountries[0])
+  // "See benefits in [country]" links here with ?benefits=<slug>
+  const [params] = useSearchParams()
+  const asked = params.get('benefits')
+  const [country, setCountry] = useState(asked && benefitCountries.includes(asked) ? asked : benefitCountries[0])
   return (
     <section id={id} className="scroll-mt-24 overflow-x-clip px-4 py-[60px]">
       <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-10">
@@ -27,7 +33,19 @@ export function Benefits({ id }: { id?: string }) {
             )
           })}
         </div>
-        <ul key={country} aria-label={`Benefits in ${getCountry(country)!.name}`} className="grid w-full gap-[22px] animate-[fadeUp_0.4s_ease-out] sm:grid-cols-2 lg:grid-cols-4">
+        {/* The longest country list sits invisibly in the same cell, so the section keeps one height
+            whichever country is open and never gets cut off (it is pinned while the next section
+            slides over it). */}
+        <div className="grid w-full">
+        <ul aria-hidden className="invisible grid w-full gap-[22px] [grid-area:1/1] sm:grid-cols-2 lg:grid-cols-4">
+          {longest.map(b => (
+            <li key={b} className="flex min-h-[145px] flex-col gap-4 rounded-2xl border p-[18px]">
+              <span className="size-[38px]" />
+              <p className="text-[17px] font-semibold leading-[1.4]">{b}</p>
+            </li>
+          ))}
+        </ul>
+        <ul key={country} aria-label={`Benefits in ${getCountry(country)!.name}`} className="grid w-full content-start gap-[22px] animate-[fadeUp_0.4s_ease-out] [grid-area:1/1] sm:grid-cols-2 lg:grid-cols-4">
           {getBenefits(country).map(b => (
             <li
               key={b}
@@ -43,6 +61,7 @@ export function Benefits({ id }: { id?: string }) {
             </li>
           ))}
         </ul>
+        </div>
       </div>
     </section>
   )

@@ -39,6 +39,8 @@ const core: Record<string, string> = {
   Sales: 'Vendas',
   'Technology and Engineering': 'Tecnologia e Engenharia',
   'Technology & Engineering': 'Tecnologia e Engenharia',
+  'Tech & Engineering': 'Tecnologia e Engenharia',
+  'View Tech & Engineering roles': 'Ver vagas de Tecnologia e Engenharia',
   'The human voice behind trust': 'A voz humana por trás da confiança',
   'Setting a clear direction, together': 'Definindo uma direção clara, juntos',
   'Where great work has a place to happen': 'Onde o grande trabalho tem lugar para acontecer',
@@ -64,6 +66,7 @@ const core: Record<string, string> = {
   'United Kingdom': 'Reino Unido',
   Italy: 'Itália',
   Spain: 'Espanha',
+  'Spain (Tenerife)': 'Espanha (Tenerife)',
   'Our countries': 'Nossos países',
 
   // Home hero + search

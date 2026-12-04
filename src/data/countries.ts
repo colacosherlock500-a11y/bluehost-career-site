@@ -79,9 +79,11 @@ export interface Country {
   employees?: number
   /** [lat, lon] the globe rotates to when the country is selected. */
   center: [number, number]
+  /** globe label when it should differ from the name (e.g. Spain's dot is on Tenerife) */
+  globeLabel?: string
 }
 
-export const countries: Country[] = [
+const countryList: Country[] = [
   {
     slug: 'united-states',
     name: 'United States',
@@ -237,14 +239,8 @@ export const countries: Country[] = [
     teams: ['customer-service', 'fulfillment', 'sales', 'human-resources', 'marketing'],
     values: ['care', 'Dedication', 'Community'],
     offices: [{ label: 'office', city: 'Cebu', image: cebu, coords: [10.32, 123.89] }],
-    quotes: [
-      {
-        text: "It's great working with such a collaborative team. You will not feel left out or unseen. Everyone has the opportunity to voice their concerns and be heard, and the Support team loves helping each other, especially new hires.",
-        name: 'Mikielhyn Geniston',
-        role: 'Support Engineer | Philippines',
-        // photo pending from HR (the one in the designs is another colleague): initials until then
-      },
-    ],
+    // Mikielhyn Geniston's quote removed (no longer with the company) — add another Philippines colleague's quote.
+    quotes: [],
     employees: 308,
     center: [12, 122],
   },
@@ -261,7 +257,7 @@ export const countries: Country[] = [
     offices: [{ label: 'remote', city: 'Remote across the country', image: ukRemote, remote: true }],
     // CONTENT: Figma reuses a Philippines quote here as a placeholder — add a UK colleague's quote.
     quotes: [],
-    center: [54, -2],
+    center: [52.6, -1.6],
   },
   {
     slug: 'italy',
@@ -298,7 +294,11 @@ export const countries: Country[] = [
     // CONTENT: Figma reuses Brazil quotes here as placeholders — add a Spain colleague's quote.
     quotes: [],
     center: [40, -4],
+    globeLabel: 'Spain (Tenerife)',
   },
 ]
+
+/** alphabetical everywhere (filters, tabs, pager, benefits) */
+export const countries: Country[] = [...countryList].sort((a, b) => a.name.localeCompare(b.name))
 
 export const getCountry = (slug: string | undefined) => countries.find(c => c.slug === slug)

@@ -44,7 +44,7 @@ export const teamNav: NavCard[] = [
   { label: 'Marketing', to: '/our-teams/marketing', image: marketing },
   { label: 'Product', to: '/our-teams/product', image: product },
   { label: 'Sales', to: '/our-teams/sales', image: sales },
-  { label: 'Technology & Engineering', to: '/our-teams/technology-and-engineering', image: technology },
+  { label: 'Tech & Engineering', to: '/our-teams/technology-and-engineering', image: technology },
 ]
 
 /** "Around the World" mega-menu, A to Z (Maria's navbar update, Dec 2026). */

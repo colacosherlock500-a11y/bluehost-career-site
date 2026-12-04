@@ -35,9 +35,9 @@ function CardGrid({ items, cols = 4, teamStyle, onNavigate }: { items: NavCard[]
               <img src={item.image} alt="" className={`absolute inset-0 size-full transition-transform duration-300 group-hover:scale-105 ${teamStyle ? 'object-cover object-top' : 'object-cover'}`} />
             )}
           </span>
-          {/* long names wrap to two centred lines with the chevron beside them (e.g. "Technology & Engineering") */}
+          {/* long names wrap to two centred lines with the chevron beside them (e.g. "Human Resources") */}
           <span className="flex max-w-[180px] items-center pl-2 text-center text-sm leading-[1.5] text-bh-blue-1100 group-hover:text-bh-blue">
-            <span className="min-w-0">{t(item.label)}</span>
+            <span className="min-w-0 whitespace-nowrap">{t(item.label)}</span>
             <img src={chevronSmall} alt="" className="size-[21.4px] shrink-0" />
           </span>
         </Link>

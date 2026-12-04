@@ -26,8 +26,8 @@ export const benefitsByCountry: Record<string, string[]> = {
   'united-kingdom': ['Annual Leave', 'Employee Support Program', 'Exclusive Discounts', 'Free Website or Hosting Domain', 'Health Plan', 'Life Insurance', 'Parental Leave', 'Remote Work', 'Retirement Savings', 'Sick Leave'],
 }
 
-/** Countries shown as tabs in the benefits section (Figma order). */
-export const benefitCountries = ['united-states', 'brazil', 'canada', 'argentina', 'netherlands', 'philippines', 'india', 'united-kingdom']
+/** Countries shown as tabs in the benefits section, in alphabetical order (Maria, Dec 2026). */
+export const benefitCountries = ['argentina', 'brazil', 'canada', 'india', 'netherlands', 'philippines', 'united-kingdom', 'united-states']
 
 export const getBenefits = (slug: string) => benefitsByCountry[slug] ?? benefitsByCountry['united-states']
 

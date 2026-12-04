@@ -56,7 +56,7 @@ const RADIUS = 1500 // distance from a card's centre to the wheel's hub
 const POSTS = [liPost1, liPost2, liPost3, liPost4, liPost5, liPost6, liPost7]
 const CARDS = POSTS
 /** Degrees between neighbouring cards: they overlap like a hand of cards, more on small screens. */
-const stepFor = (width: number) => (width < 700 ? 3.2 : width < 1100 ? 6 : 8)
+const stepFor = (width: number) => (width < 700 ? 3.6 : width < 1100 ? 7 : 9.5) // roomier fan (Maria, Dec 2026)
 /** Width of the open fan at full size, and how far its outer cards sink below the middle one. */
 function fanSize(step: number) {
   const m = (((CARDS.length - 1) / 2) * step * Math.PI) / 180
@@ -65,7 +65,7 @@ function fanSize(step: number) {
     drop: RADIUS * (1 - Math.cos(m)) + (CARD_W / 2) * Math.sin(m) + (CARD_H / 2) * (1 - Math.cos(m)),
   }
 }
-const LIFT = 28 // room above the cards for the hover lift
+const LIFT = 60 // room above the cards for the hover lift and scale, so tops are never cut
 
 export function SocialCards() {
   const stage = useRef<HTMLDivElement>(null)
@@ -178,7 +178,7 @@ export function SocialCards() {
       ref={stage}
       role="region"
       aria-label="Bluehost on LinkedIn"
-      className="relative h-[clamp(300px,42vw,620px)] w-full cursor-grab touch-pan-y select-none overflow-hidden active:cursor-grabbing [&_img]:pointer-events-none"
+      className="relative isolate h-[clamp(300px,42vw,620px)] w-full cursor-grab touch-pan-y select-none overflow-hidden active:cursor-grabbing [&_img]:pointer-events-none"
     >
       {CARDS.map((src, i) => (
         <a
@@ -191,11 +191,11 @@ export function SocialCards() {
           rel="noreferrer"
           draggable={false}
           aria-label="Bluehost post on LinkedIn"
-          className="group absolute left-1/2 will-change-transform"
+          className="group absolute left-1/2 will-change-transform hover:!z-[300] focus-visible:!z-[300]"
           style={{ width: CARD_W, height: CARD_H }}
         >
-          <span className="relative block size-full overflow-hidden rounded-[14px] shadow-[0_14px_36px_rgba(0,42,102,0.18)] transition-[translate,scale,box-shadow] duration-300 ease-out group-hover:-translate-y-5 group-hover:scale-[1.06] group-hover:shadow-[0_28px_60px_rgba(0,42,102,0.3)] group-focus-visible:-translate-y-5 group-focus-visible:scale-[1.06]">
-            <img src={src} alt="" className="size-full object-cover" />
+          <span className="relative block size-full overflow-hidden rounded-[14px] bg-[#196cdf] shadow-[0_14px_36px_rgba(0,42,102,0.18)] transition-[translate,scale,box-shadow] duration-300 ease-out group-hover:-translate-y-5 group-hover:scale-[1.06] group-hover:shadow-[0_28px_60px_rgba(0,42,102,0.3)] group-focus-visible:-translate-y-5 group-focus-visible:scale-[1.06]">
+            <img src={src} alt="" className="block size-full scale-[1.015] object-cover" />
           </span>
         </a>
       ))}

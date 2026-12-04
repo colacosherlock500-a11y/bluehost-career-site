@@ -9,9 +9,9 @@ import { FilterSelect } from '../ui/FilterSelect'
 import { useT } from '../../i18n/I18n'
 
 export const workTypeOptions: { value: WorkType; label: string }[] = [
-  { value: 'Remote', label: 'Remote' },
   { value: 'Hybrid', label: 'Hybrid' },
   { value: 'On-site', label: 'On-site' },
+  { value: 'Remote', label: 'Remote' },
 ]
 
 export interface SearchValues {
@@ -76,7 +76,7 @@ export function JobSearchBar({ initial, onSearch, className = '' }: JobSearchBar
           label={t('Location')}
           value={values.country}
           onChange={country => update({ country })}
-          options={countries.map(c => ({ value: c.slug, label: t(c.name), count: stats?.byCountry[c.slug] }))}
+          options={countries.map(c => ({ value: c.slug, label: t(c.name), count: stats?.byCountry[c.slug] })).sort((a, b) => a.label.localeCompare(b.label))}
         />
         <FilterSelect
           label={t('Team')}

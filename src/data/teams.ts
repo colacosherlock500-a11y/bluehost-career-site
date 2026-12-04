@@ -14,6 +14,8 @@ export interface Team {
   /** URL segment and the key used by the jobs service (`Job.team`). */
   slug: string
   name: string
+  /** longer name for roomy places (team page eyebrow) */
+  fullName?: string
   /** Short label used in the "Our teams" tab bar. */
   tabLabel: string
   headline: string
@@ -181,13 +183,15 @@ export const teams: Team[] = [
   },
   {
     slug: 'technology-and-engineering',
-    name: 'Technology and Engineering',
-    tabLabel: 'Engineering',
+    // "Tech & Engineering" everywhere, "Technology & Engineering" where there is room (Maria, Dec 2026)
+    name: 'Tech & Engineering',
+    fullName: 'Technology & Engineering',
+    tabLabel: 'Tech & Engineering',
     headline: 'The engine behind every business built online',
     tagline: 'The engine behind every business built online',
     description:
       'We build the platform where business builders go from idea to online: prompt-first building tools, hosting that stays simple and predictable as you grow, and AI agents that help businesses get found and thrive. Our team moves with velocity, shipping in days what used to take weeks, because curiosity and the courage to adapt matter as much as technical depth. Every system we build has to earn the trust customers place in it, every day.',
-    ctaLabel: 'View Technology and Engineering roles',
+    ctaLabel: 'View Tech & Engineering roles',
     buildAreas: [
       ['Software Engineering', 'Infrastructure & Cloud', 'AI & Automation'],
       ['QA & DevOps', 'Security'],

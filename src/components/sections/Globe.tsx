@@ -60,6 +60,9 @@ interface GlobeProps {
  * Interactive globe ("Click a country · drag to rotate").
  * Rotates on its own, can be dragged, and clicking a highlighted country focuses it.
  */
+/** where a country's label sits: on its (first) dot, so it never points at the wrong place */
+const anchorOf = (c: Country): [number, number] => c.offices.find(o => o.coords)?.coords ?? c.center
+
 export function Globe({ selected: controlled, onSelect, showDetails = true, hintVisible = true }: GlobeProps) {
   const t = useT()
   const [internal, setInternal] = useState<string | null>(null)
@@ -103,7 +106,8 @@ export function Globe({ selected: controlled, onSelect, showDetails = true, hint
       if (show) g.setAttribute('transform', `translate(${xy![0]} ${xy![1]})`)
     })
     if (sel && labelRef.current) {
-      const lonlat: [number, number] = [sel.center[1], sel.center[0]]
+      const [lat, lon] = anchorOf(sel)
+      const lonlat: [number, number] = [lon, lat]
       const xy = projection(lonlat)
       const show = !!xy && visible(lonlat, rotation.current)
       labelRef.current.style.display = show ? '' : 'none'
@@ -189,7 +193,11 @@ export function Globe({ selected: controlled, onSelect, showDetails = true, hint
     }
   }
 
-  const markers = countries.flatMap(c => c.offices.filter(o => o.coords).map(o => ({ country: c, office: o, coords: o.coords! })))
+  // remote-only countries (Canada, the UK) get one dot at their centre so every country shows on the globe
+  const markers = countries.flatMap(c => {
+    const offices = c.offices.filter(o => o.coords)
+    return offices.length ? offices.map(o => ({ key: c.slug + o.city, coords: o.coords! })) : [{ key: c.slug, coords: c.center }]
+  })
 
   return (
     <div className="relative mx-auto flex w-full max-w-[1212px] flex-col items-center">
@@ -240,8 +248,8 @@ export function Globe({ selected: controlled, onSelect, showDetails = true, hint
           })}
           </g>
           <g ref={markersRef}>
-            {markers.map(({ country, office, coords }) => (
-              <g key={country.slug + office.city} data-lat={coords[0]} data-lon={coords[1]} className="pointer-events-none">
+            {markers.map(({ key, coords }) => (
+              <g key={key} data-lat={coords[0]} data-lon={coords[1]} className="pointer-events-none">
                 <circle r={9} fill="#196cdf" opacity={0.18} />
                 <circle r={4.5} fill="white" />
                 <circle r={3} fill="#3b6fe0" />
@@ -250,8 +258,8 @@ export function Globe({ selected: controlled, onSelect, showDetails = true, hint
           </g>
           {sel && (
             <g ref={labelRef} className="pointer-events-none">
-              <rect x={0} y={-11} rx={6} width={t(sel.name).length * 6.6 + 18} height={22} fill="white" stroke="#dbe7ff" />
-              <text x={9} y={4} fontSize={11} fontWeight={600} fill="#041d33">{t(sel.name)}</text>
+              <rect x={0} y={-11} rx={6} width={t(sel.globeLabel ?? sel.name).length * 6.6 + 18} height={22} fill="white" stroke="#dbe7ff" />
+              <text x={9} y={4} fontSize={11} fontWeight={600} fill="#041d33">{t(sel.globeLabel ?? sel.name)}</text>
             </g>
           )}
         </svg>

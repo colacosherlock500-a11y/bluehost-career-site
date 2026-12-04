@@ -32,7 +32,7 @@ export function RotatingWord({ words = DEFAULT_WORDS, label, interval = 2400 }: 
   const width = widths[i]
   return (
     <span
-      className="relative -mx-[0.06em] -my-[0.28em] inline-block px-[0.06em] py-[0.28em] align-baseline [overflow-x:clip] [clip-path:inset(0)] transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+      className="relative -mx-[0.06em] -my-[0.45em] inline-block px-[0.06em] py-[0.45em] align-baseline [overflow-x:clip] [clip-path:inset(0)] transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
       style={width ? { width: `calc(${width}px + 0.12em)` } : undefined}
     >
       <span className="sr-only">{label ?? words.join(', ')}</span>
@@ -48,7 +48,7 @@ export function RotatingWord({ words = DEFAULT_WORDS, label, interval = 2400 }: 
               refs.current[n] = el
             }}
             aria-hidden
-            className={`absolute left-[0.06em] top-[0.28em] whitespace-nowrap bg-clip-text pb-[0.06em] text-transparent transition-[translate,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:translate-y-0 motion-reduce:transition-opacity ${state}`}
+            className={`absolute left-[0.06em] top-[0.45em] whitespace-nowrap bg-clip-text pb-[0.3em] text-transparent transition-[translate,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:translate-y-0 motion-reduce:transition-opacity ${state}`}
             style={{ backgroundImage: GRADIENT }}
           >
             {w}

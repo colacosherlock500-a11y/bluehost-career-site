@@ -117,10 +117,11 @@ export function TeamCube({ container, face }: { container: RefObject<HTMLElement
       const A = start.getBoundingClientRect()
       const B = landing.getBoundingClientRect()
 
-      // 0 at the top of the page → 1 when the landing spot reaches the middle of the screen
-      const end = Math.max(1, B.top + window.scrollY + B.height / 2 - window.innerHeight * 0.55)
+      // 0 at the top of the page → 1 when the landing spot is still low on the screen, so the cube
+      // has landed before "Join a team" comes into view (Maria, Dec 2026: finish a bit earlier)
+      const end = Math.max(1, B.top + window.scrollY + B.height / 2 - window.innerHeight * 0.8)
       const target = clamp(window.scrollY / end)
-      p += (target - p) * 0.045 // heavy inertia: a slower, floatier descent
+      p += (target - p) * 0.07 // inertia: a floaty descent that still settles promptly
       if (Math.abs(target - p) < 1e-4) p = target
       turn += (turnTarget.current - turn) * 0.06
       mx += (tmx - mx) * 0.05

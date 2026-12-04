@@ -154,56 +154,8 @@ export function Testimonials({ title, eyebrow = 'Our People', items = testimonia
     return () => io.disconnect()
   }, [])
 
-  // "Flow" (HR: make the cards more dynamic): the row rides a gentle arc. The card in the
-  // middle of the screen sits highest and largest; cards towards the edges dip, shrink and
-  // lean outwards, and a soft wave runs through the row as the page scrolls. Recomputed on
-  // every horizontal or vertical scroll, so autoplay, arrows and drag all animate it.
-  useEffect(() => {
-    const el = track.current
-    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    // Smooth scrolling: card positions come from their layout offsets (which the flow
-    // transforms don't change), measured once and again only on resize, and every frame does
-    // all its reading before any writing, so the browser never has to redo layout mid-frame.
-    const cards = [...el.querySelectorAll<HTMLElement>('[data-flow]')]
-    let centres: number[] = []
-    let width = 0
-    const measure = () => {
-      width = el.clientWidth
-      centres = cards.map(c => c.offsetLeft + c.offsetWidth / 2)
-    }
-    measure()
-    let raf = 0
-    const render = () => {
-      raf = 0
-      const r = el.getBoundingClientRect()
-      if (r.bottom < 0 || r.top > window.innerHeight) return
-      const mid = el.scrollLeft + width / 2
-      const page = (window.innerHeight - r.top) / (window.innerHeight + r.height) // 0 → 1 through the screen
-      const transforms = centres.map((cx, i) => {
-        const d = Math.max(-1, Math.min(1, (cx - mid) / width)) // -0.5 … 0.5 on screen
-        const y = d * d * 150 + Math.sin(i * 1.15 + page * Math.PI * 3) * 14
-        return `translateY(${y.toFixed(1)}px) rotate(${(d * 7).toFixed(2)}deg) scale(${(1 - Math.abs(d) * 0.14).toFixed(3)})`
-      })
-      cards.forEach((c, i) => (c.style.transform = transforms[i]))
-    }
-    const schedule = () => {
-      raf ||= requestAnimationFrame(render)
-    }
-    const onResize = () => {
-      measure()
-      schedule()
-    }
-    render()
-    el.addEventListener('scroll', schedule, { passive: true })
-    window.addEventListener('scroll', schedule, { passive: true })
-    window.addEventListener('resize', onResize)
-    return () => {
-      cancelAnimationFrame(raf)
-      el.removeEventListener('scroll', schedule)
-      window.removeEventListener('scroll', schedule)
-      window.removeEventListener('resize', onResize)
-    }
-  }, [])
+  // The row is straight (Maria, Dec 2026: keep the hover movement, drop the arc/rotation). The arc
+  // was recomputed on every page scroll, which also made vertical scrolling past the row feel heavy.
 
   const sync = () => {
     const el = track.current
@@ -304,10 +256,10 @@ export function Testimonials({ title, eyebrow = 'Our People', items = testimonia
           onPointerCancel={onPointerUp}
           role="region"
           aria-label={t('Stories from our people')}
-          className="no-scrollbar flex cursor-grab snap-x snap-mandatory gap-[22px] overflow-x-auto overscroll-x-contain px-[clamp(16px,3vw,48px)] pb-20 pt-8 [scroll-padding-inline:clamp(16px,3vw,48px)] active:cursor-grabbing [&_img]:pointer-events-none"
+          className="no-scrollbar flex cursor-grab snap-x snap-mandatory gap-[22px] overflow-x-auto overscroll-x-contain px-[clamp(16px,3vw,48px)] pb-12 pt-8 [scroll-padding-inline:clamp(16px,3vw,48px)] active:cursor-grabbing [&_img]:pointer-events-none"
         >
           {items.map((t, i) => (
-            <div key={t.name} data-flow className="shrink-0 snap-start will-change-transform">
+            <div key={t.name} className="shrink-0 snap-start">
               <StoryCard t={t} index={i} shown={shown} />
             </div>
           ))}
