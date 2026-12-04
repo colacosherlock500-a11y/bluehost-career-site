@@ -5,8 +5,8 @@ import { useT } from '../../../i18n/I18n'
  * Home hero: the puzzle cube from the reference video ("logo 2", Maria). A 3×3×3 cube whose
  * tiles carry our photos, with the six face centres playing short videos (events and customer
  * stories). It starts so close it fills the screen, pulls back while turning, then keeps
- * tumbling at an easy pace while its outer layers twist like a puzzle cube, the white core
- * showing in the cut. A pause button stops it; reduced motion shows a still cube.
+ * tumbling at an easy pace while its outer layers twist like a puzzle cube, the blue core
+ * showing in the cut (Bluehost blue, so the cube keeps its tone while it turns). A pause button stops it; reduced motion shows a still cube.
  *
  * Every photo and video stays the right way up: whichever way its tile has turned, the cube
  * keeps track of where "up" is on screen and turns the picture in quarter steps to match
@@ -284,7 +284,7 @@ export function HeroCube() {
     const startTwist = (now: number, move: Move, duration: number) => {
       const { axis, layer, dir } = move
       const members = cubies.map((c, i) => (c.pos[axis] === layer ? i : -1)).filter(i => i >= 0)
-      // the white core shows in the cut: one panel turns with the layer, one stays put
+      // the blue core shows in the cut: one panel turns with the layer, one stays put
       const s = cell()
       const orient = axis === 0 ? 'rotateY(90deg)' : axis === 1 ? 'rotateX(90deg)' : ''
       const at = (d: number) => {
@@ -366,7 +366,7 @@ export function HeroCube() {
       }
       if (moving || hoverPlaced) {
         cubies.forEach((c, i) => place(i, layerAngle[c.pos[1]] ? `rotate3d(0, 1, 0, ${layerAngle[c.pos[1]]}deg)` : ''))
-        // white core panels on the cuts between layers, each turning with its layer
+        // blue core panels on the cuts between layers, each turning with its layer
         const s = cell()
         layerCuts.current.forEach((n, k) => {
           if (!n) return
@@ -456,7 +456,7 @@ export function HeroCube() {
     root.current?.querySelectorAll('video').forEach(v => (paused ? v.pause() : v.play().catch(() => {})))
   }, [paused])
 
-  const cutPanel = 'absolute left-0 top-0 size-full rounded-[4px] bg-[#f4f7fc]'
+  const cutPanel = 'absolute left-0 top-0 size-full rounded-[4px] bg-[#1560d4]'
   return (
     <div ref={stage} className="pointer-events-none absolute inset-0 z-[1] flex items-center justify-center [perspective:1400px]">
       <div ref={root} data-assembled={assembled || undefined} className="group/cube relative aspect-square w-[min(380px,64vw)] will-change-transform [transform-style:preserve-3d]">
@@ -484,7 +484,7 @@ export function HeroCube() {
               const m = media[i][k]
               return (
                 <div key={key} className="absolute inset-0 p-[1.5px] [backface-visibility:hidden]" style={{ transform: `${FACE_T[key]} translateZ(calc(var(--cell, 110px) / 2))` }}>
-                  <div className="size-full overflow-hidden rounded-[4px] bg-[#dfe7f3]">
+                  <div className="size-full overflow-hidden rounded-[4px] bg-[#196cdf]">
                     <div data-media className="relative size-full transition-[rotate] duration-500 ease-out">
                       {'video' in m && m.video ? (
                         <video poster={m.video.poster} className="size-full object-cover" muted loop playsInline preload="auto">
