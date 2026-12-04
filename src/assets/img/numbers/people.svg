@@ -1,0 +1,47 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="230" height="165.312" viewBox="0 0 230 165.312" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Graphic (animated)">
+<g id="Ripple">
+</g>
+<g id="Person 1" clip-path="url(#clip0_0_342)">
+<g id="Head">
+<circle cx="46.7188" cy="45.2812" r="16.5312" fill="white" fill-opacity="0.1"/>
+<circle cx="46.7188" cy="45.2812" r="15.8125" stroke-width="1.4375" stroke="white" stroke-opacity="0.45"/>
+</g>
+<g id="Body">
+<path d="M14.375 101.344C14.375 83.4808 28.8558 69 46.7188 69V69C64.5817 69 79.0625 83.4808 79.0625 101.344V136.562H14.375V101.344Z" fill="white" fill-opacity="0.1"/>
+<mask id="stroke0_0_342" fill="white">
+<path d="M14.375 101.344C14.375 83.4808 28.8558 69 46.7188 69V69C64.5817 69 79.0625 83.4808 79.0625 101.344V136.562H14.375V101.344Z"/>
+</mask>
+<path d="M79.0625 136.562V101.344C79.0625 83.4808 64.5817 69 46.7188 69V69C28.8558 69 14.375 83.4808 14.375 101.344V136.562H79.0625Z" stroke-width="2.875" stroke="white" stroke-opacity="0.45" mask="url(#stroke0_0_342)"/>
+</g>
+</g>
+<g id="Person 2 (highlighted)" clip-path="url(#clip1_0_342)">
+<circle id="Head_2" cx="115" cy="45.2812" r="16.5312" fill="white" fill-opacity="0.95"/>
+<path id="Body_2" d="M82.6562 101.344C82.6562 83.4808 97.137 69 115 69V69C132.863 69 147.344 83.4808 147.344 101.344V136.562H82.6562V101.344Z" fill="white" fill-opacity="0.95"/>
+</g>
+<g id="Person 3" clip-path="url(#clip2_0_342)">
+<g id="Head_3">
+<circle cx="183.281" cy="45.2812" r="16.5312" fill="white" fill-opacity="0.1"/>
+<circle cx="183.281" cy="45.2812" r="15.8125" stroke-width="1.4375" stroke="white" stroke-opacity="0.45"/>
+</g>
+<g id="Body_3">
+<path d="M150.938 101.344C150.938 83.4808 165.418 69 183.281 69V69C201.144 69 215.625 83.4808 215.625 101.344V136.562H150.938V101.344Z" fill="white" fill-opacity="0.1"/>
+<mask id="stroke1_0_342" fill="white">
+<path d="M150.938 101.344C150.938 83.4808 165.418 69 183.281 69V69C201.144 69 215.625 83.4808 215.625 101.344V136.562H150.938V101.344Z"/>
+</mask>
+<path d="M215.625 136.562V101.344C215.625 83.4808 201.144 69 183.281 69V69C165.418 69 150.938 83.4808 150.938 101.344V136.562H215.625Z" stroke-width="2.875" stroke="white" stroke-opacity="0.45" mask="url(#stroke1_0_342)"/>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_0_342">
+<rect width="64.6875" height="107.812" fill="white" transform="translate(14.375 28.75)"/>
+</clipPath>
+<clipPath id="clip1_0_342">
+<rect width="64.6875" height="107.812" fill="white" transform="translate(82.6562 28.75)"/>
+</clipPath>
+<clipPath id="clip2_0_342">
+<rect width="64.6875" height="107.812" fill="white" transform="translate(150.938 28.75)"/>
+</clipPath>
+</defs>
+</svg>

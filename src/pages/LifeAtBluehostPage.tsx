@@ -14,6 +14,7 @@ import yoast from '../assets/img/logos/yoast.png'
 import { AffinityGroups } from '../components/sections/life/AffinityGroups'
 import { Awards } from '../components/sections/life/Awards'
 import { Benefits } from '../components/sections/life/Benefits'
+import { WhatDrivesUs } from '../components/sections/life/WhatDrivesUs'
 import { WhatWeDo } from '../components/sections/life/WhatWeDo'
 import { JoinCta } from '../components/sections/JoinCta'
 import { HostGatorLogo, LogoStrip } from '../components/sections/LogoStrip'
@@ -135,23 +136,7 @@ export default function LifeAtBluehostPage() {
 
       <BuildersBook />
 
-      <section id="values" className="scroll-mt-24 bg-gradient-to-b from-white to-[#e6f3ff] px-4 py-[80px]">
-        <div className="mx-auto flex max-w-[1000px] flex-col items-center gap-10">
-          <SectionHeader eyebrow="What drives us" title={<><span className="text-bh-blue">The purpose</span> behind everything we build</>} />
-          <div className="grid gap-12 md:grid-cols-2">
-            <div className="flex flex-col items-start gap-4 md:items-end md:text-right">
-              <span className="rounded-full border border-bh-light-200 bg-white px-4 py-1 text-sm font-semibold text-bh-blue">Our purpose</span>
-              <p className="text-[clamp(22px,2.2vw,28px)] font-semibold leading-[1.3]">We believe every small business deserves the opportunity to succeed online.</p>
-              <p className="text-base leading-[1.6]">Every role at Bluehost Group, in every brand and from support to engineering, connects to a real business with a real dream behind it.</p>
-            </div>
-            <div className="flex flex-col items-start gap-4">
-              <span className="rounded-full border border-bh-light-200 bg-white px-4 py-1 text-sm font-semibold text-bh-blue">Our mission</span>
-              <p className="text-[clamp(22px,2.2vw,28px)] font-semibold leading-[1.3]">To give small businesses the confidence to think big.</p>
-              <p className="text-base leading-[1.6]">We make complex technology feel simple and keep real human help close, so our customers can focus on what they love.</p>
-            </div>
-          </div>
-        </div>
-      </section>
+      <WhatDrivesUs />
 
       <section className="px-4 py-[80px]">
         <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-10">

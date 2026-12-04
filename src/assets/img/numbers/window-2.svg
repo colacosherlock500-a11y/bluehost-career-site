@@ -1,0 +1,26 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="160.769" height="101.538" viewBox="0 0 160.769 101.538" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Window 2" opacity="0.75">
+<g clip-path="url(#clip0_0_476)">
+<rect width="160.769" height="101.538" rx="10.1538" fill="white" fill-opacity="0.7"/>
+<rect id="Bar" width="160.769" height="20.3077" fill="#196CDF" fill-opacity="0.12"/>
+<circle id="Dot 0" cx="11.8462" cy="10.1538" r="3.38462" fill="#196CDF" fill-opacity="0.45"/>
+<circle id="Dot 1" cx="22" cy="10.1538" r="3.38462" fill="#196CDF" fill-opacity="0.45"/>
+<circle id="Dot 2" cx="32.1538" cy="10.1538" r="3.38462" fill="#196CDF" fill-opacity="0.45"/>
+<g id="Stars">
+<path id="Vector" d="M22 38.5L24.2 42.9846L29.1923 43.7462L25.5538 47.2154L26.4 52.1231L22 49.8385L17.6 52.1231L18.4462 47.2154L14.8077 43.7462L19.8 42.9846L22 38.5Z" fill="#196CDF" fill-opacity="0.7"/>
+<path id="Vector_2" d="M40.6154 38.5L42.8154 42.9846L47.8077 43.7462L44.1692 47.2154L45.0154 52.1231L40.6154 49.8385L36.2154 52.1231L37.0615 47.2154L33.4231 43.7462L38.4154 42.9846L40.6154 38.5Z" fill="#196CDF" fill-opacity="0.7"/>
+<path id="Vector_3" d="M59.2308 38.5L61.4308 42.9846L66.4231 43.7462L62.7846 47.2154L63.6308 52.1231L59.2308 49.8385L54.8308 52.1231L55.6769 47.2154L52.0385 43.7462L57.0308 42.9846L59.2308 38.5Z" fill="#196CDF" fill-opacity="0.7"/>
+<path id="Vector_4" d="M77.8462 38.5L80.0462 42.9846L85.0385 43.7462L81.4 47.2154L82.2462 52.1231L77.8462 49.8385L73.4462 52.1231L74.2923 47.2154L70.6538 43.7462L75.6462 42.9846L77.8462 38.5Z" fill="#196CDF" fill-opacity="0.7"/>
+<path id="Vector_5" d="M96.4615 38.5L98.6615 42.9846L103.654 43.7462L100.015 47.2154L100.862 52.1231L96.4615 49.8385L92.0615 52.1231L92.9077 47.2154L89.2692 43.7462L94.2615 42.9846L96.4615 38.5Z" fill="#196CDF" fill-opacity="0.7"/>
+</g>
+<rect id="Line 1" x="13.5385" y="66" width="101.538" height="6.76923" rx="3.38462" fill="#196CDF" fill-opacity="0.2"/>
+<rect id="Line 2" x="13.5385" y="79.5385" width="67.6923" height="6.76923" rx="3.38462" fill="#196CDF" fill-opacity="0.2"/>
+</g>
+<rect x="0.634615" y="0.634615" width="159.5" height="100.269" rx="9.51923" stroke="#196CDF" stroke-opacity="0.45" stroke-width="1.26923"/>
+</g>
+<defs>
+<clipPath id="clip0_0_476">
+<rect width="160.769" height="101.538" rx="10.1538" fill="white"/>
+</clipPath>
+</defs>
+</svg>

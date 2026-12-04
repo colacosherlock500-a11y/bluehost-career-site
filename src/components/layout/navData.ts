@@ -13,49 +13,58 @@ import facilities from '../../assets/img/nav/teams/facilities.webp'
 import finance from '../../assets/img/nav/teams/finance.webp'
 import fulfillment from '../../assets/img/nav/teams/fulfillment.webp'
 import humanResources from '../../assets/img/nav/teams/human-resources.webp'
+import legal from '../../assets/img/nav/teams/legal.jpg'
 import marketing from '../../assets/img/nav/teams/marketing.webp'
 import product from '../../assets/img/nav/teams/product.webp'
 import sales from '../../assets/img/nav/teams/sales.webp'
 import technology from '../../assets/img/nav/teams/technology-and-engineering.webp'
+import lifePurpose from '../../assets/img/nav/life/purpose.jpg'
+import lifeBenefits from '../../assets/img/nav/life/benefits.jpg'
+import lifeAffinity from '../../assets/img/nav/life/affinity.jpg'
+import lifeAwards from '../../assets/img/nav/life/awards.jpg'
+import bluehostLogo from '../../assets/img/nav/life/bluehost-logo.svg'
 
 export interface NavCard {
   label: string
   to: string
   image: string
+  /** the image is a logo, centred on the Bluehost gradient (instead of a cover photo) */
+  logo?: boolean
 }
 
-/** "Our team" mega-menu (order matches Figma). */
+/** "Our team" mega-menu (order matches Figma, Maria's navbar update, Dec 2026). */
 export const teamNav: NavCard[] = [
   { label: 'Customer Service', to: '/our-teams/customer-service', image: customerService },
-  { label: 'Engineering', to: '/our-teams/technology-and-engineering', image: technology },
   { label: 'Executive', to: '/our-teams/executive', image: executive },
   { label: 'Facilities', to: '/our-teams/facilities', image: facilities },
   { label: 'Finance', to: '/our-teams/finance', image: finance },
   { label: 'Fulfillment', to: '/our-teams/fulfillment', image: fulfillment },
+  { label: 'Legal', to: '/our-teams/legal', image: legal },
   { label: 'Human Resources', to: '/our-teams/human-resources', image: humanResources },
   { label: 'Marketing', to: '/our-teams/marketing', image: marketing },
   { label: 'Product', to: '/our-teams/product', image: product },
   { label: 'Sales', to: '/our-teams/sales', image: sales },
+  { label: 'Technology & Engineering', to: '/our-teams/technology-and-engineering', image: technology },
 ]
 
-/** "Around the World" mega-menu (order matches Figma). */
+/** "Around the World" mega-menu, A to Z (Maria's navbar update, Dec 2026). */
 export const countryNav: NavCard[] = [
-  { label: 'United States', to: '/locations/united-states', image: unitedStates },
-  { label: 'Canada', to: '/locations/canada', image: canada },
-  { label: 'India', to: '/locations/india', image: india },
   { label: 'Argentina', to: '/locations/argentina', image: argentina },
   { label: 'Brazil', to: '/locations/brazil', image: brazil },
-  { label: 'United Kingdom', to: '/locations/united-kingdom', image: unitedKingdom },
-  { label: 'Netherlands', to: '/locations/netherlands', image: netherlands },
+  { label: 'Canada', to: '/locations/canada', image: canada },
+  { label: 'India', to: '/locations/india', image: india },
   { label: 'Italy', to: '/locations/italy', image: italy },
+  { label: 'Netherlands', to: '/locations/netherlands', image: netherlands },
   { label: 'Spain', to: '/locations/spain', image: spain },
+  { label: 'United Kingdom', to: '/locations/united-kingdom', image: unitedKingdom },
+  { label: 'United States', to: '/locations/united-states', image: unitedStates },
 ]
 
-/** "Life at Bluehost" menu — anchors into the Life at Bluehost page. */
-export const lifeNav = [
-  { label: 'Purpose, mission & values', to: '/life-at-bluehost#values' },
-  { label: 'Benefits', to: '/life-at-bluehost#benefits' },
-  { label: 'Affinity groups', to: '/life-at-bluehost#affinity-groups' },
-  { label: 'Our promise to you', to: '/life-at-bluehost#growth' },
-  { label: 'Awards & recognition', to: '/life-at-bluehost#awards' },
+/** "Life at Bluehost" mega-menu: photo cards that jump to sections of the page (order matches Figma). */
+export const lifeNav: NavCard[] = [
+  { label: 'Purpose, mission & values', to: '/life-at-bluehost#values', image: lifePurpose },
+  { label: 'Benefits', to: '/life-at-bluehost#benefits', image: lifeBenefits },
+  { label: 'Affinity Groups', to: '/life-at-bluehost#affinity-groups', image: lifeAffinity },
+  { label: 'Our promise to you', to: '/life-at-bluehost#growth', image: bluehostLogo, logo: true },
+  { label: 'Awards & recognition', to: '/life-at-bluehost#awards', image: lifeAwards },
 ]

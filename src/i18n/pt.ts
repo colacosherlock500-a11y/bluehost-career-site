@@ -21,6 +21,7 @@ const core: Record<string, string> = {
   'Purpose, mission & values': 'Propósito, missão e valores',
   Benefits: 'Benefícios',
   'Affinity groups': 'Grupos de afinidade',
+  'Affinity Groups': 'Grupos de afinidade',
   'Our promise to you': 'Nossa promessa para você',
   'Awards & recognition': 'Prêmios e reconhecimentos',
 
@@ -37,6 +38,7 @@ const core: Record<string, string> = {
   Product: 'Produto',
   Sales: 'Vendas',
   'Technology and Engineering': 'Tecnologia e Engenharia',
+  'Technology & Engineering': 'Tecnologia e Engenharia',
   'The human voice behind trust': 'A voz humana por trás da confiança',
   'Setting a clear direction, together': 'Definindo uma direção clara, juntos',
   'Where great work has a place to happen': 'Onde o grande trabalho tem lugar para acontecer',

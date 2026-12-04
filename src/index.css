@@ -227,3 +227,51 @@ html[lang='pt-BR'] .capitalize {
 }
 
 
+
+/* ---- Home "By the Numbers": metric graphics (see Numbers.tsx) ---- */
+.numbers svg { overflow: visible; }
+.numbers .nb-ripple { fill: none; stroke: #fff; stroke-opacity: 0.55; stroke-width: 1.5; opacity: 0; transform-box: fill-box; transform-origin: center; animation: nb-pulse 2.4s ease-out infinite; }
+.numbers .nb-globe [id^="Pin ring"] { opacity: 0; transform-box: fill-box; transform-origin: center; animation: nb-pulse 2.5s ease-out infinite; }
+.numbers .nb-globe [id="Pin ring 2"] { animation-delay: 0.5s; }
+.numbers .nb-globe [id="Pin ring 3"] { animation-delay: 1s; }
+.numbers .nb-globe [id="Pin ring 4"] { animation-delay: 1.5s; }
+.numbers .nb-globe [id="Pin ring 5"] { animation-delay: 2s; }
+.numbers .nb-end-ring { fill: none; stroke: #196cdf; stroke-opacity: 0.6; stroke-width: 1.5; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.numbers .nb-growth [id^="Bar "] { transform-box: fill-box; transform-origin: bottom; }
+.numbers .nb-growth [id="Trend"] { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.numbers .nb-growth [id="End dot"] { transform-box: fill-box; transform-origin: center; }
+/* before the section is seen: the sequence's start state */
+.numbers[data-play="idle"] .nb-windows img { opacity: 0; transform: translateY(30px); }
+.numbers[data-play="idle"] .nb-growth [id^="Bar "] { transform: scaleY(0); }
+.numbers[data-play="idle"] .nb-growth [id="Trend"] { stroke-dashoffset: 1; }
+.numbers[data-play="idle"] .nb-growth [id="End dot"] { transform: scale(0); }
+/* playing (restarted every loop by Numbers.tsx) */
+.numbers[data-play="on"] .nb-windows img { animation: nb-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.numbers[data-play="on"] .nb-windows img:nth-child(2) { animation-delay: 0.15s; }
+.numbers[data-play="on"] .nb-windows img:nth-child(3) { animation-delay: 0.3s; }
+.numbers[data-play="on"] .nb-growth [id^="Bar "] { animation: nb-grow 0.35s ease-out both; }
+.numbers[data-play="on"] .nb-growth [id="Bar 2"] { animation-delay: 0.35s; }
+.numbers[data-play="on"] .nb-growth [id="Bar 3"] { animation-delay: 0.7s; }
+.numbers[data-play="on"] .nb-growth [id="Bar 4"] { animation-delay: 1.05s; }
+.numbers[data-play="on"] .nb-growth [id="Bar 5"] { animation-delay: 1.4s; }
+.numbers[data-play="on"] .nb-growth [id="Bar 6"] { animation-delay: 1.75s; }
+.numbers[data-play="on"] .nb-growth [id="Trend"] { animation: nb-draw 0.9s ease-in-out 2.1s both; }
+.numbers[data-play="on"] .nb-growth [id="End dot"] { animation: nb-pop 0.3s ease-out 3s both; }
+.numbers[data-play="on"] .nb-end-ring { animation: nb-pulse 2.5s ease-out 3.2s infinite; }
+@keyframes nb-pulse { 0% { opacity: 0; transform: scale(0.6); } 15% { opacity: 1; } 65%, 100% { opacity: 0; transform: scale(1.45); } }
+@keyframes nb-rise { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+@keyframes nb-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes nb-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes nb-pop { from { transform: scale(0); } 70% { transform: scale(1.25); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .numbers .nb-ripple, .numbers .nb-globe [id^="Pin ring"], .numbers .nb-end-ring { animation: none; opacity: 0; }
+  .numbers .nb-globe [id^="Pin ring"] { opacity: 1; }
+}
+
+/* ---- Life at Bluehost "What drives us": photos orbit the core, staying upright ---- */
+.wd-orbit { animation: wd-spin 80s linear infinite; }
+.wd-orbit .wd-photo { animation: wd-spin 80s linear infinite reverse; }
+.wd-orbit-rev { animation-direction: reverse; animation-duration: 60s; }
+.wd-orbit-rev .wd-photo { animation-direction: normal; animation-duration: 60s; }
+@keyframes wd-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .wd-orbit, .wd-orbit .wd-photo { animation: none; } }

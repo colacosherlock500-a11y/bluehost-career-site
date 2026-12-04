@@ -19,21 +19,26 @@ const menus: { key: MenuKey; label: string; to: string }[] = [
   { key: 'world', label: 'Around the World', to: '/around-the-world' },
 ]
 
-function CardGrid({ items, teamStyle, onNavigate }: { items: NavCard[]; teamStyle?: boolean; onNavigate: () => void }) {
+function CardGrid({ items, cols = 4, teamStyle, onNavigate }: { items: NavCard[]; cols?: 3 | 4; teamStyle?: boolean; onNavigate: () => void }) {
   const t = useT()
   return (
-    <div className="grid grid-cols-4 gap-x-[35px] gap-y-5">
+    <div className={`grid gap-y-5 ${cols === 3 ? 'grid-cols-3 gap-x-[44px]' : 'grid-cols-4 gap-x-[24px]'}`}>
       {items.map(item => (
-        <Link key={item.to} to={item.to} onClick={onNavigate} className="group flex flex-col items-center gap-[10px]">
+        <Link key={item.to} to={item.to} onClick={onNavigate} className="group flex min-w-[160px] flex-col items-center gap-[10px]">
           <span
-            className="relative block h-[100.5px] w-[141.7px] overflow-hidden rounded-[9px]"
-            style={teamStyle ? { backgroundImage: 'linear-gradient(127.6deg, #196cdf 0%, #0e3b79 99%)' } : undefined}
+            className="relative block h-[100.5px] w-[141.7px] shrink-0 overflow-hidden rounded-[9px]"
+            style={teamStyle || item.logo ? { backgroundImage: 'linear-gradient(127.6deg, #196cdf 0%, #0e3b79 99%)' } : undefined}
           >
-            <img src={item.image} alt="" className={`absolute inset-0 size-full transition-transform duration-300 group-hover:scale-105 ${teamStyle ? 'object-cover object-top' : 'object-cover'}`} />
+            {item.logo ? (
+              <img src={item.image} alt="" className="absolute left-1/2 top-1/2 h-4 w-[90.7px] -translate-x-1/2 -translate-y-1/2 transition-transform duration-300 group-hover:scale-105" />
+            ) : (
+              <img src={item.image} alt="" className={`absolute inset-0 size-full transition-transform duration-300 group-hover:scale-105 ${teamStyle ? 'object-cover object-top' : 'object-cover'}`} />
+            )}
           </span>
-          <span className="flex items-center whitespace-nowrap pl-2 text-sm text-bh-blue-1100 group-hover:text-bh-blue">
-            {t(item.label)}
-            <img src={chevronSmall} alt="" className="size-[21.4px]" />
+          {/* long names wrap to two centred lines with the chevron beside them (e.g. "Technology & Engineering") */}
+          <span className="flex max-w-[180px] items-center pl-2 text-center text-sm leading-[1.5] text-bh-blue-1100 group-hover:text-bh-blue">
+            <span className="min-w-0">{t(item.label)}</span>
+            <img src={chevronSmall} alt="" className="size-[21.4px] shrink-0" />
           </span>
         </Link>
       ))}
@@ -141,21 +146,10 @@ export function Header({ theme = 'dark' }: { theme?: Theme }) {
       {/* Desktop mega-menus */}
       {open && (
         <div className="absolute left-1/2 top-[70px] hidden -translate-x-1/2 lg:block" onMouseEnter={() => openMenu(open)} onMouseLeave={scheduleClose}>
-          <div className="rounded-b-[11px] bg-white/90 px-[23px] py-[28px] shadow-[0_20px_40px_rgba(0,42,102,0.15)] backdrop-blur-md">
+          <div className="rounded-b-[11px] bg-white/[0.86] px-[23px] py-[28px] shadow-[0_20px_40px_rgba(0,42,102,0.15)] backdrop-blur-md">
             {open === 'team' && <CardGrid items={teamNav} teamStyle onNavigate={() => setOpen(null)} />}
             {open === 'world' && <CardGrid items={countryNav} onNavigate={() => setOpen(null)} />}
-            {open === 'life' && (
-              <ul className="flex min-w-[320px] flex-col gap-1">
-                {lifeNav.map(l => (
-                  <li key={l.to}>
-                    <Link to={l.to} onClick={() => setOpen(null)} className="flex items-center justify-between rounded-lg px-3 py-2.5 text-[15px] text-bh-blue-1100 hover:bg-bh-light-0 hover:text-bh-blue">
-                      {t(l.label)}
-                      <img src={chevronSmall} alt="" className="size-[21.4px]" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
+            {open === 'life' && <CardGrid items={lifeNav} cols={3} onNavigate={() => setOpen(null)} />}
           </div>
         </div>
       )}

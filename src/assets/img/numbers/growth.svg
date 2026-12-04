@@ -1,0 +1,16 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="185" height="165.729" viewBox="0 0 185 165.729" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Graphic (animated)">
+<rect id="Bar 1" y="134.896" width="20.0417" height="30.8333" rx="6.16667" fill="#196CDF" fill-opacity="0.15"/>
+<rect id="Bar 2" x="30.8333" y="117.938" width="20.0417" height="47.7917" rx="6.16667" fill="#196CDF" fill-opacity="0.25"/>
+<rect id="Bar 3" x="61.6667" y="100.979" width="20.0417" height="64.75" rx="6.16667" fill="#196CDF" fill-opacity="0.35"/>
+<rect id="Bar 4" x="92.5" y="82.4792" width="20.0417" height="83.25" rx="6.16667" fill="#196CDF" fill-opacity="0.45"/>
+<rect id="Bar 5" x="123.333" y="63.9792" width="20.0417" height="101.75" rx="6.16667" fill="#196CDF" fill-opacity="0.55"/>
+<rect id="Bar 6" x="154.167" y="42.3958" width="20.0417" height="123.333" rx="6.16667" fill="#196CDF" fill-opacity="0.65"/>
+<g id="Trend clip">
+<path id="Trend" d="M1.92708 121.406C26.5938 113.698 66.6771 86.7188 84.4063 75.9271C103.677 63.5938 115.24 49.3333 140.677 37.7708C153.781 30.8333 157.635 29.6771 166.115 23.5104" stroke-width="3.08333" stroke-linecap="round" stroke-linejoin="round" stroke="#196CDF" stroke-opacity="0.85"/>
+</g>
+<circle id="End dot" cx="166.115" cy="23.5104" r="4.23958" fill="#196CDF" stroke-width="2.3125" stroke="white"/>
+<g id="End ring">
+</g>
+</g>
+</svg>
