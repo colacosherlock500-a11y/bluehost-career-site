@@ -2,17 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 
 /*
  * Home hero background (Maria, Dec 2026: "lighter, closer to the Bluehost blue", then "like the
- * Adobe example: smooth blue gradient animated background, seamless looping; on mouse hover make
- * it move like water").
+ * Adobe example: smooth blue gradient animated background, seamless looping"). Mouse ripples
+ * were tried and removed (too much).
  *
  * A WebGL shader paints a smooth gradient in the Bluehost blues whose soft waves flow on a
  * 20 s loop (every motion is a whole number of turns per loop, so it repeats seamlessly).
- * Moving the pointer drops ripples into it: rings that spread out, bend the gradient like
- * water and catch a little light, then calm down. Paused off screen; reduced motion shows one
- * still frame and no ripples; without WebGL the CSS gradient (`.hero-flow`) shows instead.
+ * Paused off screen; reduced motion shows one still frame; without WebGL the CSS gradient (`.hero-flow`) shows instead.
  */
 const LOOP_S = 20
-const MAX_RIPPLES = 12
 
 const VERT = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`
 
@@ -20,10 +17,6 @@ const FRAG = `
 precision highp float;
 uniform vec2 uRes;
 uniform float uPhase;          // 0..2π over one loop
-uniform float uTime;           // seconds, for ripple ages
-uniform vec4 uRip[${MAX_RIPPLES}];  // x, y (0..1, y up), start time, strength
-uniform vec2 uPtr;             // pointer (0..1), for a soft glow under it
-uniform float uPtrOn;
 
 vec3 palette(float f) {
   vec3 deep = vec3(0.055, 0.337, 0.784);   // #0e56c8
@@ -40,26 +33,6 @@ void main() {
   float asp = uRes.x / uRes.y;
   vec2 p = vec2(uv.x * asp, uv.y);
 
-  // water: each ripple is a ring that spreads and fades, bending the picture around it
-  vec2 disp = vec2(0.0);
-  float glint = 0.0;
-  for (int i = 0; i < ${MAX_RIPPLES}; i++) {
-    vec4 r = uRip[i];
-    if (r.w <= 0.0) continue;
-    float age = uTime - r.z;
-    if (age < 0.0 || age > 4.0) continue;
-    vec2 c = vec2(r.x * asp, r.y);
-    vec2 d = p - c;
-    float dist = length(d);
-    float front = age * 0.32;                        // ring radius grows over time
-    float band = exp(-pow((dist - front) * 9.0, 2.0)); // only near the ring
-    float fade = exp(-age * 1.1) * r.w;
-    float wave = sin((dist - front) * 46.0) * band * fade;
-    disp += (dist > 0.0001 ? d / dist : vec2(0.0)) * wave * 0.035;
-    glint += wave * 0.5;
-  }
-  p += disp;
-
   // the smooth flowing gradient: broad, slow waves (whole turns per loop -> seamless)
   float t = uPhase;
   vec2 q = p;
@@ -75,11 +48,6 @@ void main() {
   // soft sheen band that sweeps across once per loop
   float sheen = exp(-pow((q.x - q.y * 0.6 - 0.9 - 0.6 * sin(t)) * 2.2, 2.0));
   col += vec3(0.75, 0.88, 1.0) * sheen * 0.10;
-
-  // water light: ripple crests brighten, troughs darken a little; soft glow under the pointer
-  col += vec3(0.80, 0.92, 1.0) * glint * 0.55;
-  float pd = length((uv - uPtr) * vec2(asp, 1.0));
-  col += vec3(0.55, 0.80, 1.0) * exp(-pd * pd * 18.0) * 0.10 * uPtrOn;
 
   gl_FragColor = vec4(col, 1.0);
 }`
@@ -117,7 +85,7 @@ export function BlueFlowBackground() {
     gl.enableVertexAttribArray(loc)
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
     const u = (n: string) => gl.getUniformLocation(prog, n)
-    const uRes = u('uRes'), uPhase = u('uPhase'), uTime = u('uTime'), uRip = u('uRip'), uPtr = u('uPtr'), uPtrOn = u('uPtrOn')
+    const uRes = u('uRes'), uPhase = u('uPhase')
 
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     // the canvas is drawn at reduced resolution: the gradient is soft, so it costs little and looks the same
@@ -134,41 +102,8 @@ export function BlueFlowBackground() {
 
     const t0 = performance.now()
     const now = () => (performance.now() - t0) / 1000
-    const ripples = new Float32Array(MAX_RIPPLES * 4)
-    let next = 0
-    let last = { x: -1, y: -1, t: 0 }
-    const ptr = { x: 0.5, y: 0.5, on: 0, target: 0 }
-    const host = cv.parentElement?.parentElement ?? cv // the hero section, so moving over the cube counts too
-    const onMove = (e: PointerEvent) => {
-      const r = cv.getBoundingClientRect()
-      const x = (e.clientX - r.left) / r.width
-      const y = 1 - (e.clientY - r.top) / r.height
-      ptr.x = x
-      ptr.y = y
-      ptr.target = 1
-      const t = now()
-      const moved = Math.hypot((x - last.x) * r.width, (y - last.y) * r.height)
-      if (moved > 38 || t - last.t > 0.35) {
-        const speed = Math.min(1, moved / 120)
-        ripples.set([x, y, t, 0.45 + speed * 0.55], next * 4)
-        next = (next + 1) % MAX_RIPPLES
-        last = { x, y, t }
-      }
-    }
-    const onLeave = () => (ptr.target = 0)
-    if (!reduce) {
-      host.addEventListener('pointermove', onMove, { passive: true })
-      host.addEventListener('pointerdown', onMove, { passive: true })
-      host.addEventListener('pointerleave', onLeave)
-    }
-
     const draw = (secs: number) => {
-      ptr.on += (ptr.target - ptr.on) * 0.06
       gl.uniform1f(uPhase, ((secs % LOOP_S) / LOOP_S) * Math.PI * 2)
-      gl.uniform1f(uTime, secs)
-      gl.uniform4fv(uRip, ripples)
-      gl.uniform2f(uPtr, ptr.x, ptr.y)
-      gl.uniform1f(uPtrOn, ptr.on)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     }
 
@@ -189,9 +124,6 @@ export function BlueFlowBackground() {
       cancelAnimationFrame(raf)
       ro.disconnect()
       io.disconnect()
-      host.removeEventListener('pointermove', onMove)
-      host.removeEventListener('pointerdown', onMove)
-      host.removeEventListener('pointerleave', onLeave)
     }
   }, [])
 
