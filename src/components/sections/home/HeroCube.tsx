@@ -1,9 +1,4 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
-import belong from '../../../assets/img/evp/belong.jpg'
-import grow from '../../../assets/img/evp/grow.jpg'
-import oneTeam from '../../../assets/img/evp/one-team.jpg'
-import shine from '../../../assets/img/evp/shine.jpg'
-import lifeTeam from '../../../assets/img/home/life-team-photo.jpg'
 import { useT } from '../../../i18n/I18n'
 
 /*
@@ -28,9 +23,11 @@ import { useT } from '../../../i18n/I18n'
  * assembled it leans towards the pointer so the visitor can look round it. Leaving lets it
  * scramble and drift again. The idle scramble is kept to at most 8 twists so assembling is quick.
  *
- * MEDIA: stills and loops were cut from the Austin recap, the AI Builder Tour (Brazil), the
- * bakery customer story, the AI receptionist and AI Store spots, the AI All-Access post and the
- * event photos HR sent. Add more to src/assets/img/cube and src/assets/video/cube.
+ * MEDIA: the company pictures and videos Maria shared for the cube (Dec 2026): 48 event photos,
+ * one per tile (AI Builder Tour Austin, WordCamp US / Europe / Asia, Affiliates and IA Conference
+ * Brasil, Digital Summits, CloudFest, Gartner...), and six 6 s loops on the centres (WordCamp US,
+ * Floripa Design Day, Welcome Austin, Code & Coffee, Affiliates Brasil). Tiles are 320 px square
+ * crops in src/assets/img/cube, loops 360 px in src/assets/video/cube, sides in img/cube-faces.
  */
 
 const stills = Object.values(import.meta.glob<string>('../../../assets/img/cube/*.jpg', { eager: true, import: 'default' }))
@@ -38,17 +35,17 @@ const videoFiles = import.meta.glob<string>('../../../assets/video/cube/*.mp4', 
 const webmFiles = import.meta.glob<string>('../../../assets/video/cube/*.webm', { eager: true, import: 'default' })
 const posters = import.meta.glob<string>('../../../assets/video/cube/*.jpg', { eager: true, import: 'default' })
 const VIDEOS = Object.entries(videoFiles).map(([path, src]) => ({ src, webm: webmFiles[path.replace(/\.mp4$/, '.webm')], poster: posters[path.replace(/\.mp4$/, '.jpg')] }))
-const IMAGES = [...stills, lifeTeam, belong, grow, shine, oneTeam]
+const IMAGES = stills
 const faceImages = import.meta.glob<string>('../../../assets/img/cube-faces/*.jpg', { eager: true, import: 'default' })
 const faceImage = (name: string) => Object.entries(faceImages).find(([p]) => p.endsWith(`/${name}.jpg`))?.[1] ?? ''
 /** The full picture each side forms once the cube is assembled (MEDIA: swap freely, square crops). */
 const FACE_PICTURES: Record<string, string> = {
-  '0,0,1': faceImage('wordcamp-us'),
-  '1,0,0': faceImage('affiliates-brasil'),
-  '0,0,-1': faceImage('ia-conference-brasil'),
-  '-1,0,0': faceImage('austin-booth'),
-  '0,-1,0': faceImage('team'),
-  '0,1,0': faceImage('wordcamp-europe'),
+  '0,0,1': faceImage('atx-1'),
+  '1,0,0': faceImage('wordcamp-us-1'),
+  '0,0,-1': faceImage('affiliates-brasil-2'),
+  '-1,0,0': faceImage('wordcamp-asia-2'),
+  '0,-1,0': faceImage('ia-conference-1'),
+  '0,1,0': faceImage('wordcamp-europe-1'),
 }
 
 type Axis = 0 | 1 | 2
