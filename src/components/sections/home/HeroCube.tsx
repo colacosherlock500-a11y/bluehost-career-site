@@ -90,16 +90,16 @@ function makeCubies(): Cubie[] {
 }
 
 const INTRO_MS = 7000 // the opening pull-back, slowed down (Maria, Dec 10)
-const TWIST_EVERY_MS = 2600
-const TWIST_MS = 900
-const SOLVE_TWIST_MS = 150
+const TWIST_EVERY_MS = 3600
+const TWIST_MS = 1700 // slow, gliding twists (Maria, Dec 10: smoother, less bouncy)
+const SOLVE_TWIST_MS = 320
 const MAX_SCRAMBLE = 6
 // Hover twists, as in the reference Spline cube: the horizontal layer under the pointer turns a
-// quarter (top and bottom one way, middle the other) on a bouncy spring, and springs back when
-// the pointer moves off it. Spring: mass 1, stiffness 80, damping 10 (the reference's values).
+// quarter (top and bottom one way, middle the other) and eases back when the pointer moves off
+// it. The spring is critically damped (no overshoot): the reference's bouncy 80/10 read as jumpy.
 const LAYER_DIR: Record<number, number> = { [-1]: -1, 0: 1, 1: -1 }
-const SPRING_K = 80
-const SPRING_C = 10
+const SPRING_K = 36
+const SPRING_C = 12 // = 2·√K: settles without bouncing
 const PERSPECTIVE = 1400
 
 type Move = { axis: Axis; layer: number; dir: number }
@@ -122,14 +122,14 @@ const smooth = (a: number, b: number, t: number) => {
 }
 function zoomAt(ms: number) {
   const t = ms % ZOOM_CYCLE_MS
-  const closeUp = smooth(5000, 7600, t) * (1 - smooth(9400, 11800, t)) // in close, hold, back out
-  const farOut = smooth(10600, 12200, t) * (1 - smooth(12600, 14800, t)) // a little past resting size
-  return 1 + 1.35 * closeUp - 0.16 * farOut
+  const closeUp = smooth(4000, 8000, t) * (1 - smooth(9500, 13500, t)) // glide in close, hold, glide back out
+  return 1 + 1.2 * closeUp
 }
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v))
-const easeOut = (t: number) => 1 - (1 - t) ** 3
-const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
+// the intro: eases in and out (no sudden jolt at the start), weighted towards a long, slow landing
+const easeOutSoft = (t: number) => 1 - (1 - (1 - Math.cos(Math.PI * t)) / 2) ** 1.6
+const easeInOut = (t: number) => (1 - Math.cos(Math.PI * t)) / 2 // sine: gentle start and stop
 
 export function HeroCube() {
   const t = useT()
@@ -415,7 +415,7 @@ export function HeroCube() {
       last = now
       if (pausedRef.current || !onScreen) return
       elapsed += dt
-      const ie = easeOut(clamp(elapsed / INTRO_MS))
+      const ie = easeOutSoft(clamp(elapsed / INTRO_MS))
       const active = engaged.current && ie >= 1
       if (active !== wasEngaged) {
         wasEngaged = active
@@ -426,13 +426,13 @@ export function HeroCube() {
       }
       // assembled: stop drifting and lean gently towards the pointer; otherwise drift on
       if (!active) ry += (SPIN_DEG_PER_S * dt) / 1000
-      leanX += ((active ? -pointer.current.y * 22 : 0) - leanX) * 0.06
-      leanY += ((active ? pointer.current.x * 34 : 0) - leanY) * 0.06
+      leanX += ((active ? -pointer.current.y * 22 : 0) - leanX) * 0.035
+      leanY += ((active ? pointer.current.x * 34 : 0) - leanY) * 0.035
       // a slow pull-back from filling the screen, then the swoops in close (steady while assembled)
-      zoom += ((ie < 1 ? 1 : active ? 1 : zoomAt(elapsed - INTRO_MS)) - zoom) * (ie < 1 ? 1 : 0.08)
+      zoom += ((ie < 1 ? 1 : active ? 1 : zoomAt(elapsed - INTRO_MS)) - zoom) * (ie < 1 ? 1 : 0.03)
       const scale = ie < 1 ? 5.2 - 4.2 * ie : zoom
-      const rx = -24 + 34 * (1 - ie) + Math.sin(elapsed / 2600) * 9 + leanX
-      const y = Math.sin(elapsed / 2200) * 14 // floating in space
+      const rx = -24 + 34 * (1 - ie) + Math.sin(elapsed / 3400) * 6 + leanX
+      const y = Math.sin(elapsed / 3000) * 8 // floating in space, gently
       const yaw = -150 * (1 - ie) - 35 + ry + leanY
       const roll = 8 * (1 - ie)
       el.style.transform = `translateY(${y}px) scale(${scale}) rotateX(${rx}deg) rotateY(${yaw}deg) rotateZ(${roll}deg)`
