@@ -7,7 +7,7 @@ const DEFAULT_WORDS = ['belong', 'build', 'grow', 'shine']
  * EVP word that changes one at a time (Figma dev note: belong → build → grow → shine).
  * Each word rolls up out of view as the next rolls in, and the slot's width eases to the
  * new word so the following text sits right after it (no gap after short words like "grow").
- * Padded so descenders (g, p) are never clipped. Screen readers hear one stable phrase;
+ * Padded so descenders (g, p) and the last letter's overhang (the w of "grow") are never clipped. Screen readers hear one stable phrase;
  * reduced motion swaps the words without sliding.
  */
 export function RotatingWord({ words = DEFAULT_WORDS, label, interval = 2400 }: { words?: string[]; label?: string; interval?: number }) {
@@ -48,7 +48,7 @@ export function RotatingWord({ words = DEFAULT_WORDS, label, interval = 2400 }: 
               refs.current[n] = el
             }}
             aria-hidden
-            className={`absolute left-[0.06em] top-[0.45em] whitespace-nowrap bg-clip-text pb-[0.3em] text-transparent transition-[translate,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:translate-y-0 motion-reduce:transition-opacity ${state}`}
+            className={`absolute left-[0.06em] top-[0.45em] whitespace-nowrap bg-clip-text pb-[0.3em] pr-[0.1em] text-transparent transition-[translate,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:translate-y-0 motion-reduce:transition-opacity ${state}`}
             style={{ backgroundImage: GRADIENT }}
           >
             {w}

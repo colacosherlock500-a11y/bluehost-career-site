@@ -27,7 +27,7 @@ function CardGrid({ items, cols = 4, teamStyle, onNavigate }: { items: NavCard[]
         <Link key={item.to} to={item.to} onClick={onNavigate} className="group flex min-w-[160px] flex-col items-center gap-[10px]">
           <span
             className="relative block h-[100.5px] w-[141.7px] shrink-0 overflow-hidden rounded-[9px]"
-            style={teamStyle || item.logo ? { backgroundImage: 'linear-gradient(127.6deg, #196cdf 0%, #0e3b79 99%)' } : undefined}
+            style={teamStyle || item.logo ? { backgroundImage: item.gradient ?? 'linear-gradient(127.6deg, #196cdf 0%, #0e3b79 99%)' } : undefined}
           >
             {item.logo ? (
               <img src={item.image} alt="" className="absolute left-1/2 top-1/2 h-4 w-[90.7px] -translate-x-1/2 -translate-y-1/2 transition-transform duration-300 group-hover:scale-105" />

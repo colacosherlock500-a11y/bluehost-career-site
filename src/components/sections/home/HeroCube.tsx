@@ -89,7 +89,7 @@ function makeCubies(): Cubie[] {
   return list
 }
 
-const INTRO_MS = 4200
+const INTRO_MS = 7000 // the opening pull-back, slowed down (Maria, Dec 10)
 const TWIST_EVERY_MS = 2600
 const TWIST_MS = 900
 const SOLVE_TWIST_MS = 150
@@ -112,6 +112,20 @@ function homeCell(pos: Vec, key: string): [number, number] {
   return [Math.round(pos[0] * x.x + pos[1] * x.y + pos[2] * x.z), Math.round(pos[0] * y.x + pos[1] * y.y + pos[2] * y.z)]
 }
 const SPIN_DEG_PER_S = 9
+
+// After the intro the cube swoops in close every so often and drifts back out past its resting
+// size before settling, like the "logo 2" reference (Dec 10): 1 = resting size.
+const ZOOM_CYCLE_MS = 16000
+const smooth = (a: number, b: number, t: number) => {
+  const x = clamp((t - a) / (b - a))
+  return x * x * (3 - 2 * x)
+}
+function zoomAt(ms: number) {
+  const t = ms % ZOOM_CYCLE_MS
+  const closeUp = smooth(5000, 7600, t) * (1 - smooth(9400, 11800, t)) // in close, hold, back out
+  const farOut = smooth(10600, 12200, t) * (1 - smooth(12600, 14800, t)) // a little past resting size
+  return 1 + 1.35 * closeUp - 0.16 * farOut
+}
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 const easeOut = (t: number) => 1 - (1 - t) ** 3
@@ -393,6 +407,7 @@ export function HeroCube() {
     let leanX = 0
     let leanY = 0
     let wasEngaged = false
+    let zoom = 1
     let raf = 0
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame)
@@ -413,7 +428,9 @@ export function HeroCube() {
       if (!active) ry += (SPIN_DEG_PER_S * dt) / 1000
       leanX += ((active ? -pointer.current.y * 22 : 0) - leanX) * 0.06
       leanY += ((active ? pointer.current.x * 34 : 0) - leanY) * 0.06
-      const scale = 5.2 - 4.2 * ie
+      // a slow pull-back from filling the screen, then the swoops in close (steady while assembled)
+      zoom += ((ie < 1 ? 1 : active ? 1 : zoomAt(elapsed - INTRO_MS)) - zoom) * (ie < 1 ? 1 : 0.08)
+      const scale = ie < 1 ? 5.2 - 4.2 * ie : zoom
       const rx = -24 + 34 * (1 - ie) + Math.sin(elapsed / 2600) * 9 + leanX
       const y = Math.sin(elapsed / 2200) * 14 // floating in space
       const yaw = -150 * (1 - ie) - 35 + ry + leanY
@@ -483,8 +500,8 @@ export function HeroCube() {
             {c.stickers.map((key, k) => {
               const m = media[i][k]
               return (
-                <div key={key} className="absolute inset-0 p-[1.5px] [backface-visibility:hidden]" style={{ transform: `${FACE_T[key]} translateZ(calc(var(--cell, 110px) / 2))` }}>
-                  <div className="size-full overflow-hidden rounded-[4px] bg-[#196cdf]">
+                <div key={key} className="absolute inset-[-0.5px] [backface-visibility:hidden]" style={{ transform: `${FACE_T[key]} translateZ(calc(var(--cell, 110px) / 2))` }}>
+                  <div className="size-full overflow-hidden bg-[#196cdf]">
                     <div data-media className="relative size-full transition-[rotate] duration-500 ease-out">
                       {'video' in m && m.video ? (
                         <video poster={m.video.poster} className="size-full object-cover" muted loop playsInline preload="auto">

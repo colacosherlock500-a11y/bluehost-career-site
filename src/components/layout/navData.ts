@@ -30,21 +30,23 @@ export interface NavCard {
   image: string
   /** the image is a logo, centred on the Bluehost gradient (instead of a cover photo) */
   logo?: boolean
+  /** card background behind a cut-out photo (each team has its own, from Maryna's "Nav Our team" frame) */
+  gradient?: string
 }
 
 /** "Our team" mega-menu (order matches Figma, Maria's navbar update, Dec 2026). */
 export const teamNav: NavCard[] = [
-  { label: 'Customer Service', to: '/our-teams/customer-service', image: customerService },
-  { label: 'Executive', to: '/our-teams/executive', image: executive },
-  { label: 'Facilities', to: '/our-teams/facilities', image: facilities },
-  { label: 'Finance', to: '/our-teams/finance', image: finance },
-  { label: 'Fulfillment', to: '/our-teams/fulfillment', image: fulfillment },
-  { label: 'Legal', to: '/our-teams/legal', image: legal },
-  { label: 'Human Resources', to: '/our-teams/human-resources', image: humanResources },
-  { label: 'Marketing', to: '/our-teams/marketing', image: marketing },
-  { label: 'Product', to: '/our-teams/product', image: product },
-  { label: 'Sales', to: '/our-teams/sales', image: sales },
-  { label: 'Tech & Engineering', to: '/our-teams/technology-and-engineering', image: technology },
+  { label: 'Customer Service', to: '/our-teams/customer-service', image: customerService, gradient: 'linear-gradient(127.6deg, #196cdf 0%, #0e3b79 50%, #27d0d6 100%)' },
+  { label: 'Executive', to: '/our-teams/executive', image: executive, gradient: 'linear-gradient(127.6deg, #6496ec 0%, #196cdf 100%)' },
+  { label: 'Facilities', to: '/our-teams/facilities', image: facilities, gradient: 'linear-gradient(127.6deg, #7fb0f7 0%, #356ad8 100%)' },
+  { label: 'Finance', to: '/our-teams/finance', image: finance, gradient: 'linear-gradient(127.6deg, #196cdf 0%, #4486e0 50%, #2fb0ca 100%)' },
+  { label: 'Fulfillment', to: '/our-teams/fulfillment', image: fulfillment, gradient: 'linear-gradient(127.6deg, #95bffa 0%, #4f82e0 100%)' },
+  { label: 'Legal', to: '/our-teams/legal', image: legal, gradient: 'linear-gradient(127.6deg, #7fb0f7 0%, #196cdf 50%, #51a1ba 100%)' },
+  { label: 'Human Resources', to: '/our-teams/human-resources', image: humanResources, gradient: 'linear-gradient(127.6deg, #519af2 0%, #0c2a5c 50%, #3d7f66 100%)' },
+  { label: 'Marketing', to: '/our-teams/marketing', image: marketing, gradient: 'linear-gradient(127.6deg, #6496ec 0%, #0e3b79 50%, #51a1ba 100%)' },
+  { label: 'Product', to: '/our-teams/product', image: product, gradient: 'linear-gradient(127.6deg, #7fb0f7 0%, #196cdf 100%)' },
+  { label: 'Sales', to: '/our-teams/sales', image: sales, gradient: 'linear-gradient(127.6deg, #4f82e0 0%, #0b1f3a 50%, #3d7c96 100%)' },
+  { label: 'Tech & Engineering', to: '/our-teams/technology-and-engineering', image: technology, gradient: 'linear-gradient(234.6deg, #0055cb 0%, #27d0d6 100%)' },
 ]
 
 /** "Around the World" mega-menu, A to Z (Maria's navbar update, Dec 2026). */

@@ -2,42 +2,54 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { benefitCountries, benefitIcon, getBenefits } from '../../../data/benefits'
 import { getCountry } from '../../../data/countries'
+import { useT } from '../../../i18n/I18n'
 
 const longest = benefitCountries.map(getBenefits).reduce((a, b) => (b.length > a.length ? b : a))
 
 /** "Benefits that support you, wherever you are" — benefits per country. */
-export function Benefits({ id }: { id?: string }) {
+export function Benefits({ id, only }: { id?: string; /** a country page: just that country's cards, no tabs */ only?: string }) {
+  const t = useT()
   // "See benefits in [country]" links here with ?benefits=<slug>
   const [params] = useSearchParams()
   const asked = params.get('benefits')
-  const [country, setCountry] = useState(asked && benefitCountries.includes(asked) ? asked : benefitCountries[0])
+  const [picked, setCountry] = useState(asked && benefitCountries.includes(asked) ? asked : benefitCountries[0])
+  const country = only ?? picked
   return (
     <section id={id} className="scroll-mt-24 overflow-x-clip px-4 py-[60px]">
       <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-10">
-        <div className="flex max-w-[909px] flex-col items-center gap-5 text-center">
-          <p className="eyebrow">Benefits and wellbeing</p>
-          <h2 className="h-section">
-            <span className="text-bh-blue">Benefits</span> that support you, wherever you are
-          </h2>
-          <p className="text-lead max-w-[864px]">We care about the whole person. Our benefits are designed around what matters most in each country where we work, so the details vary by location.</p>
-        </div>
-        <div role="tablist" aria-label="Country" className="no-scrollbar -mx-4 flex w-[calc(100%+32px)] gap-[13px] overflow-x-auto px-4 xl:mx-0 xl:w-auto xl:justify-center xl:overflow-visible">
-          {benefitCountries.map(slug => {
-            const c = getCountry(slug)!
-            const active = slug === country
-            return (
-              <button key={slug} role="tab" aria-selected={active} onClick={() => setCountry(slug)} className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border px-3 py-2 text-base tracking-[-0.16px] ${active ? 'border-bh-blue bg-bh-blue font-medium text-white' : 'border-bh-light-100 bg-white hover:border-bh-blue'}`}>
-                <img src={c.flag} alt="" className="size-[27px]" />
-                {c.name}
-              </button>
-            )
-          })}
-        </div>
+        {only ? (
+          <div className="flex max-w-[909px] flex-col items-center gap-5 text-center">
+            <p className="eyebrow">{t('Benefits and wellbeing')}</p>
+            <h2 className="h-section">{t(`Benefits in ${getCountry(only)!.name}`)}</h2>
+          </div>
+        ) : (
+          <>
+            <div className="flex max-w-[909px] flex-col items-center gap-5 text-center">
+              <p className="eyebrow">Benefits and wellbeing</p>
+              <h2 className="h-section">
+                <span className="text-bh-blue">Benefits</span> that support you, wherever you are
+              </h2>
+              <p className="text-lead max-w-[864px]">We care about the whole person. Our benefits are designed around what matters most in each country where we work, so the details vary by location.</p>
+            </div>
+            <div role="tablist" aria-label="Country" className="no-scrollbar -mx-4 flex w-[calc(100%+32px)] gap-[13px] overflow-x-auto px-4 xl:mx-0 xl:w-auto xl:justify-center xl:overflow-visible">
+              {benefitCountries.map(slug => {
+                const c = getCountry(slug)!
+                const active = slug === country
+                return (
+                  <button key={slug} role="tab" aria-selected={active} onClick={() => setCountry(slug)} className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border px-3 py-2 text-base tracking-[-0.16px] ${active ? 'border-bh-blue bg-bh-blue font-medium text-white' : 'border-bh-light-100 bg-white hover:border-bh-blue'}`}>
+                    <img src={c.flag} alt="" className="size-[27px]" />
+                    {c.name}
+                  </button>
+                )
+              })}
+            </div>
+          </>
+        )}
         {/* The longest country list sits invisibly in the same cell, so the section keeps one height
             whichever country is open and never gets cut off (it is pinned while the next section
             slides over it). */}
         <div className="grid w-full">
-        <ul aria-hidden className="invisible grid w-full gap-[22px] [grid-area:1/1] sm:grid-cols-2 lg:grid-cols-4">
+        <ul aria-hidden className={`${only ? 'hidden' : 'invisible grid'} w-full gap-[22px] [grid-area:1/1] sm:grid-cols-2 lg:grid-cols-4`}>
           {longest.map(b => (
             <li key={b} className="flex min-h-[145px] flex-col gap-4 rounded-2xl border p-[18px]">
               <span className="size-[38px]" />

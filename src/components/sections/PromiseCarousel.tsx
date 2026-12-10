@@ -26,11 +26,11 @@ const STEP_VH = 0.75
  * in the starfield (small, near the centre), land here, then rush past the viewer.
  */
 const SLOTS = [
-  { x: -0.33, y: 0.18, rot: -4 },
-  { x: 0.33, y: -0.16, rot: 4 },
-  { x: -0.31, y: -0.2, rot: 3 },
-  { x: 0.32, y: 0.2, rot: -3 },
-  { x: -0.32, y: 0.02, rot: -2 },
+  { x: -0.34, y: 0.16, rot: -4 },
+  { x: 0.34, y: -0.14, rot: 4 },
+  { x: -0.34, y: -0.17, rot: 3 },
+  { x: 0.34, y: 0.17, rot: -3 },
+  { x: -0.34, y: 0.02, rot: -2 },
 ]
 /** Depth (px, CSS perspective space) between one pillar's photo and the next. */
 const DEPTH = 1500
@@ -99,7 +99,7 @@ function PromiseScroll({ id }: { id?: string }) {
         const slot = SLOTS[i % SLOTS.length]
         const z = -d * DEPTH
         const o = d > 0 ? clamp((2.2 - d) / 0.8) : clamp(1 + d / 0.55)
-        card.style.transform = `translate(-50%, -50%) translate3d(${slot.x * w}px, ${slot.y * h}px, ${z}px) rotate(${slot.rot * (1 - Math.min(1, Math.abs(d)))}deg)`
+        card.style.transform = `translate(-50%, -50%) translate3d(${slot.x * w}px, ${slot.y * h}px, ${z}px) rotate(${slot.rot * Math.min(1, Math.abs(d))}deg)`
         card.style.opacity = o.toFixed(3)
         card.style.visibility = o < 0.01 ? 'hidden' : ''
         card.style.filter = d < -0.08 ? `blur(${Math.min(8, -d * 14).toFixed(1)}px)` : d > 1 ? `blur(${Math.min(2, (d - 1) * 2).toFixed(1)}px)` : ''
@@ -149,7 +149,7 @@ function PromiseScroll({ id }: { id?: string }) {
               }}
               onClick={() => goTo(i)}
               aria-label={`${pad(i + 1)} ${x.title}`}
-              className="absolute left-1/2 top-1/2 aspect-[348/253] w-[clamp(220px,22vw,340px)] overflow-hidden rounded-[14px] shadow-[0_30px_80px_rgba(0,0,0,0.55)] ring-1 ring-white/15 will-change-transform"
+              className="absolute left-1/2 top-1/2 aspect-[348/253] w-[clamp(240px,27vw,440px)] overflow-hidden rounded-[14px] shadow-[0_30px_80px_rgba(0,0,0,0.55)] ring-1 ring-white/15"
             >
               <img src={x.image} alt="" className="size-full object-cover" />
               <span className="absolute left-4 top-3 text-[25px] font-semibold text-white drop-shadow">{pad(i + 1)}</span>

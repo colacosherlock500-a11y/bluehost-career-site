@@ -4,10 +4,11 @@ import ringMid from '../../../assets/img/drives/ring-mid.svg'
 import ringInner from '../../../assets/img/drives/ring-inner.svg'
 import core from '../../../assets/img/drives/core.svg'
 import icon from '../../../assets/img/drives/icon.svg'
-import wordcampUs from '../../../assets/img/drives/wordcamp-us.jpg'
-import wordcampAsia from '../../../assets/img/drives/wordcamp-asia.jpg'
-import ipeCity from '../../../assets/img/drives/ipe-city.jpg'
-import codecon from '../../../assets/img/drives/codecon.jpg'
+// one person per photo (Maria, Dec 10), from the company event photos
+import personSpeaker from '../../../assets/img/drives/person-speaker.jpg'
+import personWceu from '../../../assets/img/drives/person-wceu.jpg'
+import personAtx from '../../../assets/img/drives/person-atx.jpg'
+import personWcus from '../../../assets/img/drives/person-wcus.jpg'
 
 /*
  * "What drives us" (Figma: "What drives us – OPT F (orbit around Bluehost)", Maria's Dec 2026 update).
@@ -16,11 +17,11 @@ import codecon from '../../../assets/img/drives/codecon.jpg'
  * Reduced motion: the photos stay where the design puts them.
  */
 const mid = [
-  { src: wordcampUs, left: 9, top: 23.4 },
-  { src: wordcampAsia, left: 24, top: 76 },
-  { src: codecon, left: 63, top: 8.6 },
+  { src: personSpeaker, left: 9, top: 23.4 },
+  { src: personWceu, left: 24, top: 76 },
+  { src: personAtx, left: 63, top: 8.6 },
 ]
-const inner = [{ src: ipeCity, left: 66, top: 53.8 }]
+const inner = [{ src: personWcus, left: 66, top: 53.8 }]
 
 function Photo({ src, left, top }: { src: string; left: number; top: number }) {
   return (

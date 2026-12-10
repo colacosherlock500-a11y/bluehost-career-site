@@ -96,8 +96,8 @@ export function CountryDetail({ country, headingLevel = 'h2' }: { country: Count
         </div>
         <div className="flex flex-wrap gap-5">
           <Button to={`/jobs?country=${country.slug}`}>View All open roles</Button>
-          {/* goes to the benefits section (Life at Bluehost) with this country open, not back to the globe */}
-          <Button to={`/life-at-bluehost${benefitCountries.includes(country.slug) ? `?benefits=${country.slug}` : ''}#benefits`} variant="outline">See benefits in {country.name}</Button>
+          {/* goes to the benefit cards on the country's own page (Life at Bluehost for countries without a list yet) */}
+          <Button to={benefitCountries.includes(country.slug) ? `/locations/${country.slug}#benefits` : '/life-at-bluehost#benefits'} variant="outline">See benefits in {country.name}</Button>
         </div>
       </div>
       {country.quotes.length > 0 && (

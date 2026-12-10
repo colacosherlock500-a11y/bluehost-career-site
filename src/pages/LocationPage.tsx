@@ -5,6 +5,8 @@ import { GlobeSection } from '../components/sections/GlobeSection'
 import { JoinCta } from '../components/sections/JoinCta'
 import { Testimonials } from '../components/sections/Testimonials'
 import { getCountry } from '../data/countries'
+import { benefitCountries } from '../data/benefits'
+import { Benefits } from '../components/sections/life/Benefits'
 
 export default function LocationPage() {
   const { slug } = useParams()
@@ -24,6 +26,8 @@ export default function LocationPage() {
           <OfficeCards country={country} />
         </div>
       </section>
+      {/* the benefit cards above the open roles (Maria, Dec 10), for countries that have a list */}
+      {benefitCountries.includes(country.slug) && <Benefits id="benefits" only={country.slug} />}
       <OpenRoles filter={{ country: country.slug }} />
       <GlobeSection key={country.slug} initialCountry={country.slug} />
       <Testimonials />

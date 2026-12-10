@@ -5,7 +5,7 @@ import { SectionHeader } from '../ui/SectionHeader'
 import { Globe } from './Globe'
 
 /** How big the globe starts (QA: "animate it from large to small"). */
-const START_SCALE = 1.9
+const START_SCALE = 2.6 // even bigger at first (Maria, Dec 10)
 /** How far below its resting place the globe starts, as a share of the screen height. */
 const START_Y = 0.42
 /** Scroll distance (share of the screen height) the section stays pinned while the globe rises. */
