@@ -3,7 +3,7 @@ import { useT } from '../../../i18n/I18n'
 
 /*
  * Home hero: the puzzle cube from the reference video ("logo 2", Maria). A 3×3×3 cube whose
- * tiles carry our photos, with the six face centres playing short videos (events and customer
+ * tiles all play short videos (events, AI Builder Tours, employee and customer
  * stories). It starts so close it fills the screen, pulls back while turning, then keeps
  * tumbling at an easy pace while its outer layers twist like a puzzle cube, the blue core
  * showing in the cut (Bluehost blue, so the cube keeps its tone while it turns). A pause button stops it; reduced motion shows a still cube.
@@ -14,7 +14,7 @@ import { useT } from '../../../i18n/I18n'
  *
  * Built for steady rendering (the previous cube flickered): the 26 cubies move only when their
  * layer turns, nothing inside the 3D scene changes opacity, and every tile is a plain image
- * (or one of the six centre videos).
+ * (a canvas fed from the one mosaic video).
  *
  * Interactive (Maria's idea, ref. a Spline "3D cube"): hovering the cube (or tapping it on a
  * touch screen, or pressing it with the keyboard) assembles it. Every tile also carries a piece of
@@ -23,29 +23,35 @@ import { useT } from '../../../i18n/I18n'
  * assembled it leans towards the pointer so the visitor can look round it. Leaving lets it
  * scramble and drift again. The idle scramble is kept to at most 8 twists so assembling is quick.
  *
- * MEDIA: the company pictures and videos Maria shared for the cube (Dec 2026): 48 event photos,
- * one per tile (AI Builder Tour Austin, WordCamp US / Europe / Asia, Affiliates and IA Conference
- * Brasil, Digital Summits, CloudFest, Gartner...), and six 6 s loops on the centres (WordCamp US,
- * Floripa Design Day, Welcome Austin, Code & Coffee, Affiliates Brasil). Tiles are 320 px square
- * crops in src/assets/img/cube, loops 360 px in src/assets/video/cube, sides in img/cube-faces.
+ * MEDIA: every tile plays a clip from the "06. Homepage Hero assets" folder Maria shared (Dec 11),
+ * through one mosaic video (see below); the assembled sides show the six pictures from its
+ * "Pictures for the assembled sides" folder (img/cube-faces).
  */
 
-const stills = Object.values(import.meta.glob<string>('../../../assets/img/cube/*.jpg', { eager: true, import: 'default' }))
-const videoFiles = import.meta.glob<string>('../../../assets/video/cube/*.mp4', { eager: true, import: 'default' })
-const webmFiles = import.meta.glob<string>('../../../assets/video/cube/*.webm', { eager: true, import: 'default' })
-const posters = import.meta.glob<string>('../../../assets/video/cube/*.jpg', { eager: true, import: 'default' })
-const VIDEOS = Object.entries(videoFiles).map(([path, src]) => ({ src, webm: webmFiles[path.replace(/\.mp4$/, '.webm')], poster: posters[path.replace(/\.mp4$/, '.jpg')] }))
-const IMAGES = stills
+import mosaicVideo from '../../../assets/video/cube/mosaic.mp4'
+import mosaicPoster from '../../../assets/video/cube/mosaic.jpg'
+import mosaicWebm from '../../../assets/video/cube/mosaic.webm'
+
+/*
+ * Every tile plays video (Maria, Dec 11: "fill all the squares with videos"). Playing 54 <video>
+ * elements at once would choke phones, so the 54 clips (cut from the "Homepage Hero assets" folder:
+ * AI Builder Tours, employee and customer stories, events) are packed into one 9×6 mosaic video,
+ * each cell a 6 s seamless loop. One video decodes; every tile is a small canvas that copies its
+ * own cell on each new frame. MOSAIC: rebuild the mosaic to change the clips (cells 200 px).
+ */
+const MOSAIC_COLS = 9
+const MOSAIC_CELL = 200
+const MOSAIC_CELLS = 54
 const faceImages = import.meta.glob<string>('../../../assets/img/cube-faces/*.jpg', { eager: true, import: 'default' })
 const faceImage = (name: string) => Object.entries(faceImages).find(([p]) => p.endsWith(`/${name}.jpg`))?.[1] ?? ''
-/** The full picture each side forms once the cube is assembled (MEDIA: swap freely, square crops). */
+/** The full picture each side forms once the cube is assembled ("Pictures for the assembled sides", Dec 11). */
 const FACE_PICTURES: Record<string, string> = {
-  '0,0,1': faceImage('atx-1'),
-  '1,0,0': faceImage('wordcamp-us-1'),
-  '0,0,-1': faceImage('affiliates-brasil-2'),
-  '-1,0,0': faceImage('wordcamp-asia-2'),
-  '0,-1,0': faceImage('ia-conference-1'),
-  '0,1,0': faceImage('wordcamp-europe-1'),
+  '0,0,1': faceImage('austin'),
+  '1,0,0': faceImage('new-york'),
+  '0,0,-1': faceImage('san-francisco-1'),
+  '-1,0,0': faceImage('wordcamp-us'),
+  '0,-1,0': faceImage('san-francisco-2'),
+  '0,1,0': faceImage('codecon-brasil'),
 }
 
 type Axis = 0 | 1 | 2
@@ -167,17 +173,11 @@ export function HeroCube() {
   }
   const [homeCells] = useState(() => cubies.map(c => c.stickers.map(key => homeCell(c.pos, key))))
 
-  // Media for every sticker: videos on the six centres, photos everywhere else.
-  const [media] = useState(() => {
-    let img = 0
-    let vid = 0
-    return cubies.map(c =>
-      c.stickers.map(() => {
-        const isCentre = c.pos.filter(v => v !== 0).length === 1
-        if (isCentre && VIDEOS.length) return { video: VIDEOS[vid++ % VIDEOS.length] }
-        return { image: IMAGES[(img++ * 7) % IMAGES.length] }
-      }),
-    )
+  // Which mosaic cell each sticker shows: stepping by 29 (coprime with 54) spreads the clips so
+  // neighbouring tiles come from different videos.
+  const [cellOf] = useState(() => {
+    let n = 0
+    return cubies.map(c => c.stickers.map(() => (n++ * 29) % MOSAIC_CELLS))
   })
 
   useEffect(() => {
@@ -259,8 +259,28 @@ export function HeroCube() {
       view = new DOMMatrix().rotateAxisAngleSelf(1, 0, 0, rx).rotateAxisAngleSelf(0, 1, 0, ry).rotateAxisAngleSelf(0, 0, 1, rz)
     }
 
-    // the face videos play only while the hero is on screen and the cube isn't paused
+    // the mosaic video plays only while the hero is on screen and the cube isn't paused; every
+    // tile copies its cell on each new frame (the poster until the video has data)
     const videos = [...el.querySelectorAll('video')]
+    const mosaic = videos[0]
+    const canvases = [...el.querySelectorAll<HTMLCanvasElement>('canvas[data-cell]')].map(cv => {
+      const n = Number(cv.dataset.cell)
+      return { ctx: cv.getContext('2d'), sx: (n % MOSAIC_COLS) * MOSAIC_CELL, sy: Math.floor(n / MOSAIC_COLS) * MOSAIC_CELL }
+    })
+    const drawTiles = (src: CanvasImageSource) => {
+      for (const c of canvases) c.ctx?.drawImage(src, c.sx, c.sy, MOSAIC_CELL, MOSAIC_CELL, 0, 0, MOSAIC_CELL, MOSAIC_CELL)
+    }
+    const poster = new Image()
+    poster.onload = () => {
+      if (!mosaic || mosaic.readyState < 2) drawTiles(poster)
+    }
+    poster.src = mosaicPoster
+    let lastVideoTime = -1
+    const drawVideo = () => {
+      if (!mosaic || mosaic.readyState < 2 || mosaic.currentTime === lastVideoTime) return
+      lastVideoTime = mosaic.currentTime
+      drawTiles(mosaic)
+    }
     let onScreen = true
     const syncVideos = () => videos.forEach(v => (onScreen && !pausedRef.current && !reduce ? v.play().catch(() => {}) : v.pause()))
     const io = new IntersectionObserver(([e]) => {
@@ -414,6 +434,7 @@ export function HeroCube() {
       const dt = Math.min(50, now - last)
       last = now
       if (pausedRef.current || !onScreen) return
+      drawVideo()
       elapsed += dt
       const ie = easeOutSoft(clamp(elapsed / INTRO_MS))
       const active = engaged.current && ie >= 1
@@ -477,6 +498,11 @@ export function HeroCube() {
   return (
     <div ref={stage} className="pointer-events-none absolute inset-0 z-[1] flex items-center justify-center [perspective:1400px]">
       <div ref={root} data-assembled={assembled || undefined} className="group/cube relative aspect-square w-[min(380px,64vw)] will-change-transform [transform-style:preserve-3d]">
+        {/* the one video behind every tile (drawn into the tiles' canvases, never shown itself) */}
+        <video aria-hidden muted loop playsInline autoPlay preload="auto" className="pointer-events-none absolute left-0 top-0 size-px opacity-0">
+          <source src={mosaicVideo} type="video/mp4" />
+          <source src={mosaicWebm} type="video/webm" />
+        </video>
         <div ref={cutStill} className={cutPanel} style={{ display: 'none' }} />
         <div ref={cutMoving} className={cutPanel} style={{ display: 'none' }} />
         {[0, 1, 2, 3].map(k => (
@@ -498,19 +524,12 @@ export function HeroCube() {
             className="absolute left-1/3 top-1/3 size-1/3 [transform-style:preserve-3d]"
           >
             {c.stickers.map((key, k) => {
-              const m = media[i][k]
               return (
                 <div key={key} className="absolute inset-[-0.5px] [backface-visibility:hidden]" style={{ transform: `${FACE_T[key]} translateZ(calc(var(--cell, 110px) / 2))` }}>
                   <div className="size-full overflow-hidden bg-[#196cdf]">
                     <div data-media className="relative size-full transition-[rotate] duration-500 ease-out">
-                      {'video' in m && m.video ? (
-                        <video poster={m.video.poster} className="size-full object-cover" muted loop playsInline preload="auto">
-                          {m.video.webm && <source src={m.video.webm} type="video/webm" />}
-                          <source src={m.video.src} type="video/mp4" />
-                        </video>
-                      ) : (
-                        <img src={'image' in m ? m.image : ''} alt="" draggable={false} decoding="async" className="size-full object-cover" />
-                      )}
+                      {/* this tile's clip: its cell of the mosaic video, copied in every frame */}
+                      <canvas data-cell={cellOf[i][k]} width={MOSAIC_CELL} height={MOSAIC_CELL} className="block size-full" />
                       {/* this tile's piece of its side's full picture (shown while assembled) */}
                       <div
                         data-slice
