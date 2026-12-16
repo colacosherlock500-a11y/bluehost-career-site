@@ -29,6 +29,9 @@ Requires Node.js 22.18+ (the API server runs TypeScript natively). Without Workd
 | `/jobs` | Job search (filters, pagination, alerts, recently viewed) | Jobs search |
 | `/jobs/:id` | Role page | Role page |
 
+**Spin & Win pop-up:** `public/spin-and-win/` is a drop-in prize-wheel script for any page. See its
+[README](public/spin-and-win/README.md) and `/spin-and-win/demo.html`.
+
 Global pieces: header with *Life at Bluehost / Our team / Around the World* mega-menus and language
 switch, and the **Blu** chat widget (Chatbot frames). The footer is intentionally not part of this
 build — the host site provides it.

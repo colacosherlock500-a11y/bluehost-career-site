@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spin & Win pop-up — demo</title>
+<meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;font-family:Poppins,system-ui,sans-serif;color:#1E293A;background:#F0FAFF}
+  header{background:linear-gradient(115deg,#041D33,#012957 52%,#0C4A9C);color:#fff;padding:72px 6vw 88px}
+  h1{font-size:clamp(36px,5vw,64px);letter-spacing:-.04em;line-height:1.02;margin:0 0 16px;font-weight:600}
+  p{max-width:42em;font-size:18px;line-height:1.5}
+  main{padding:48px 6vw 120px;display:grid;gap:28px;max-width:1100px}
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  button,a.btn{font:inherit;font-weight:600;border:0;border-radius:12px;min-height:52px;padding:12px 24px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+  .gold{background:#F4C652;color:#012957}.blue{background:#196CDF;color:#fff}.ghost{background:#fff;color:#012957;box-shadow:inset 0 0 0 2px #BADEFA}
+  pre{background:#041D33;color:#DBF1FC;padding:20px;border-radius:14px;overflow:auto;font-size:13.5px;line-height:1.6}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace}
+  #log{font-size:14px;color:#465D77;min-height:1.5em}
+</style>
+</head>
+<body>
+<header>
+  <h1>Spin & Win pop-up</h1>
+  <p>This page loads the drop-in script. It opens on its own after 8 seconds or when your mouse leaves the window. You can also open it with any of the buttons below. The floating pill at the bottom left reopens it at any time.</p>
+</header>
+<main>
+  <div class="row">
+    <button class="gold" data-bh-spin-open>Open with a data attribute</button>
+    <button class="blue" onclick="BHSpin.open()">BHSpin.open()</button>
+    <button class="ghost" onclick="BHSpin.reset();document.getElementById('log').textContent='Reset: you can spin again.'">Reset my spin (testing)</button>
+  </div>
+  <p id="log" aria-live="polite"></p>
+  <section>
+    <h2>Add it to any page</h2>
+<pre><code>&lt;script src="/spin-and-win/bh-spin-popup.js" defer
+        data-trigger="delay,exit"   &lt;!-- delay | exit | scroll | manual --&gt;
+        data-delay="8"              &lt;!-- seconds, for "delay" --&gt;
+        data-scroll="45"            &lt;!-- % of page, for "scroll" --&gt;
+        data-launcher="true"        &lt;!-- floating "Spin to win" pill --&gt;
+        data-snooze-days="3"&gt;&lt;/script&gt;  &lt;!-- wait after a dismiss --&gt;
+
+&lt;a href="#" data-bh-spin-open&gt;Spin to win&lt;/a&gt;</code></pre>
+  </section>
+</main>
+<script>
+  addEventListener('bhspin', e => {
+    const d = e.detail; document.getElementById('log').textContent = 'Event: ' + d.action + (d.prize ? ' → ' + d.prize : '');
+  });
+</script>
+<script src="./bh-spin-popup.js" defer data-trigger="delay,exit" data-delay="8"></script>
+</body>
+</html>
