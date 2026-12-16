@@ -3,6 +3,8 @@
 A drop-in Bluehost prize-wheel pop-up. It's one dependency-free script, and its styles are isolated in a Shadow DOM, so it looks the same on any page (this site, WordPress, a landing page).
 The offers, odds, terms and claim links come from the *Spin into 2027* baseline page.
 
+**Brand:** built on the *2027 Bluehost Design System* tokens: Poppins 400/500/600 and palette colors only, with text/primary #041D33, text/body #0C4A9C and Blue 800 #196BDE. The stage uses the dark hero gradient #0C4A9C → #041D33. Buttons are 52px tall with radius 10 and Medium 14 Title Case, in the Orange promo style #FFD662 / #0D0349. Spacing follows the golden-ratio scale. Gold appears only as small accents: the pointer, the top-prize slice and the promo button.
+
 Try it: `public/spin-and-win/demo.html` (served at `/spin-and-win/demo.html`).
 
 ## Add it to a page
